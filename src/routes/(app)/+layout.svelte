@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ThemeToggle from '#lib/components/ui/ThemeToggle.svelte';
 	import { resolve } from '$app/paths';
 	import Bell from '@lucide/svelte/icons/bell';
 	import Calendar from '@lucide/svelte/icons/calendar';
@@ -14,7 +15,10 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { afterNavigate, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import mark from '#lib/assets/brand/z-pilot-mark.webp';
+	import Wordmark from '#lib/components/ui/Wordmark.svelte';
+	import Building from '@lucide/svelte/icons/building-2';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import PanelLeft from '@lucide/svelte/icons/panel-left';
 	import { roleLabels } from '#lib/domain/roles.js';
 	import { formatDateTime, initialsOf } from '#lib/format.js';
 	import { NAVIGATION_SECTIONS, navigationFor } from '#lib/navigation.js';
@@ -24,6 +28,7 @@
 	// Below lg the sidebar is a drawer; true on the server so a desktop first paint stays usable.
 	const desktop = new MediaQuery('min-width: 1024px', true);
 	let menuOpen = $state(false);
+	let collapsed = $state(false);
 	let notifPanelOpen = $state(false);
 	let notifContainerRef = $state<HTMLDivElement | null>(null);
 
@@ -35,11 +40,11 @@
 		})).filter((group) => group.items.length > 0);
 	});
 
-	// Compares route IDs: an entry stays highlighted on its sub-pages.
-	function isCurrent(route: string): boolean {
-		const current = page.route.id ?? '';
-		return current === route || current.startsWith(`${route}/`);
-	}
+	const currentItem = $derived(
+		navigationFor(data.user)
+			.filter(({ route }) => page.route.id === route || page.route.id?.startsWith(route + '/'))
+			.sort((a, b) => b.route.length - a.route.length)[0]
+	);
 
 	function getNotificationIcon(type: string) {
 		switch (type) {
@@ -113,7 +118,7 @@
 	Aller au contenu
 </a>
 
-<div class="min-h-dvh lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+<div class="workspace min-h-dvh lg:grid" class:collapsed>
 	{#if menuOpen && !desktop.current}
 		<button
 			type="button"
@@ -126,85 +131,94 @@
 	<aside
 		id="app-sidebar"
 		class={[
-			'fixed inset-y-0 left-0 z-40 flex w-[17.5rem] flex-col bg-sidebar text-sidebar-ink transition-transform duration-200',
+			'fixed inset-y-0 left-0 z-40 flex w-[min(17rem,88vw)] flex-col border-r border-line bg-surface transition-transform duration-200 lg:w-full',
 			'lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0',
 			menuOpen ? 'translate-x-0' : '-translate-x-full'
 		]}
 		inert={!desktop.current && !menuOpen}
 		aria-label="Menu principal"
 	>
-		<div class="flex items-center gap-3 border-b border-white/10 px-5 py-6">
-			<img src={mark} alt="" width="507" height="507" class="size-14 shrink-0" />
-			<div class="min-w-0">
-				<p class="font-serif text-2xl leading-tight font-bold">Z_Pilot</p>
-				<p class="font-serif text-sm text-gold-400">Hôtel Zingana</p>
-				<p class="text-xs text-sidebar-ink/70">Bafoussam</p>
-			</div>
+		<div class="flex h-17 shrink-0 items-center justify-between px-5">
+			<Wordmark />
 			<button
 				type="button"
-				class="ml-auto flex size-11 items-center justify-center rounded-lg hover:bg-white/10 lg:hidden"
+				class="btn btn-ghost px-3 lg:hidden"
 				onclick={() => (menuOpen = false)}
+				aria-label="Fermer le menu"><X class="size-5" /></button
 			>
-				<X class="size-5" aria-hidden="true" />
-				<span class="sr-only">Fermer le menu</span>
-			</button>
 		</div>
-
-		<nav class="flex-1 overflow-y-auto py-4" aria-label="Navigation principale">
+		<nav class="flex-1 overflow-y-auto px-3 pb-5" aria-label="Navigation principale">
 			{#each sections as { section, items } (section)}
-				<p
-					class="px-6 pt-4 pb-2 text-xs font-semibold tracking-[0.18em] text-gold-400/80 uppercase"
-				>
-					{section}
-				</p>
-				<ul>
+				<p class="mt-7 mb-2 px-3 text-xs font-medium text-ink-muted">{section}</p>
+				<ul class="space-y-1">
 					{#each items as item (item.route)}
-						{@const current = isCurrent(item.route)}
+						{@const current = currentItem?.route === item.route}
 						<li>
 							<a
 								href={resolve(item.route)}
 								aria-current={current ? 'page' : undefined}
 								class={[
-									'flex min-h-12 items-center gap-3 border-l-4 px-5 text-[0.95rem] transition-colors',
+									'flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-sm transition-colors',
 									current
-										? 'border-gold-500 bg-sidebar-active font-semibold text-gold-400'
-										: 'border-transparent text-sidebar-ink/90 hover:bg-white/5 hover:text-sidebar-ink'
+										? 'bg-accent-soft font-semibold text-accent-ink'
+										: 'font-medium text-ink-muted hover:bg-surface-muted hover:text-ink'
 								]}
 							>
-								<item.icon class="size-5 shrink-0" aria-hidden="true" />
-								{item.label}
+								<item.icon class="size-[18px] shrink-0" aria-hidden="true" />{item.label}
 							</a>
 						</li>
 					{/each}
 				</ul>
 			{/each}
 		</nav>
-
-		<!-- Echo of the batik pattern of the logo. -->
-		<div class="batik-band h-10 shrink-0 opacity-70" aria-hidden="true"></div>
-		<p class="px-5 py-4 text-xs text-sidebar-ink/70">Hospitalité · Excellence · Bafoussam</p>
+		<div class="mx-4 flex items-center gap-2 border-t border-line py-4">
+			<a
+				href={resolve('/(app)/profil')}
+				class="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl py-1 hover:bg-surface-muted"
+				title="Mon profil"
+			>
+				<span class="avatar">{initialsOf(data.user.fullName)}</span>
+				<span class="min-w-0"
+					><span class="block truncate text-sm font-semibold">{data.user.fullName}</span><span
+						class="block text-xs text-ink-muted">{roleLabels(data.user).join(' · ')}</span
+					></span
+				>
+			</a>
+			<form method="POST" action="/logout">
+				<button class="btn btn-ghost w-11 px-0" title="Se déconnecter" aria-label="Se déconnecter"
+					><LogOut class="size-[18px]" /></button
+				>
+			</form>
+		</div>
 	</aside>
-
-	<div class="flex min-w-0 flex-col">
+	<div class="flex min-w-0 flex-col" inert={menuOpen && !desktop.current}>
 		<header
-			class="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur lg:px-8"
+			class="sticky top-0 z-20 flex h-17 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur sm:px-7"
 		>
 			<button
 				type="button"
-				class="flex size-11 items-center justify-center rounded-lg border border-line bg-surface lg:hidden"
+				class="btn btn-ghost -ml-2 w-11 px-0"
+				aria-label={(desktop.current && !collapsed) || (!desktop.current && menuOpen)
+					? 'Fermer le menu'
+					: 'Ouvrir le menu'}
 				aria-controls="app-sidebar"
-				aria-expanded={menuOpen}
-				onclick={() => (menuOpen = true)}
+				aria-expanded={desktop.current ? !collapsed : menuOpen}
+				onclick={() => {
+					if (desktop.current) collapsed = !collapsed;
+					else menuOpen = true;
+				}}
 			>
-				<Menu class="size-5" aria-hidden="true" />
-				<span class="sr-only">Ouvrir le menu</span>
+				<PanelLeft class="hidden size-[19px] lg:block" /><Menu class="size-5 lg:hidden" />
 			</button>
-			<p class="min-w-0 truncate">
-				<span class="font-serif text-lg font-semibold">Hôtel Zingana</span>
-				<span class="hidden text-ink-muted sm:inline"> · Suivi des activités</span>
-			</p>
-
-			<div class="ml-auto flex items-center gap-2">
+			<div class="flex min-w-0 items-center gap-3 text-sm font-medium">
+				<span class="hidden items-center gap-2 border-l border-line pl-5 text-ink-muted sm:flex"
+					><Building class="size-4" />Hôtel Zingana</span
+				>
+				<ChevronRight class="hidden size-3.5 text-ink-muted sm:block" />
+				<span class="truncate">{currentItem?.label ?? 'Notifications'}</span>
+			</div>
+			<div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+				<ThemeToggle />
 				<!-- Notification Bell & Dropdown (EF-NOT-01) -->
 				<div class="relative" bind:this={notifContainerRef}>
 					<button
@@ -217,7 +231,7 @@
 						<Bell class="size-5" aria-hidden="true" />
 						{#if data.unreadCount > 0}
 							<span
-								class="text-on-accent absolute top-2 right-2 flex size-4 animate-pulse items-center justify-center rounded-full bg-accent text-[10px] font-bold"
+								class="absolute top-2 right-2 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-on-accent"
 							>
 								{data.unreadCount > 9 ? '9+' : data.unreadCount}
 							</span>
@@ -226,7 +240,7 @@
 
 					{#if notifPanelOpen}
 						<div
-							class="absolute top-full right-0 z-50 mt-2 w-80 rounded-2xl border border-line bg-surface p-4 text-left shadow-xl sm:w-96"
+							class="absolute top-full -right-12 z-50 mt-2 max-h-[calc(100dvh-6rem)] w-[min(22rem,92vw)] overflow-y-auto rounded-2xl border border-line bg-surface p-4 text-left shadow-xl sm:w-96 lg:right-0"
 							role="region"
 							aria-label="Panneau des notifications"
 						>
@@ -248,7 +262,7 @@
 										onclick={handleMarkAllAsRead}
 									>
 										<CheckCheck class="size-3.5" aria-hidden="true" />
-										<span>Tout marquer lu</span>
+										<span>Tout marquer comme lu</span>
 									</button>
 								{/if}
 							</div>
@@ -309,57 +323,30 @@
 					{/if}
 				</div>
 
-				<a
-					href={resolve('/(app)/profil')}
-					class="flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-surface-muted"
-					title="Mon profil"
+				<a class="avatar lg:hidden" href={resolve('/(app)/profil')} aria-label="Mon profil"
+					>{initialsOf(data.user.fullName)}</a
 				>
-					<span
-						class="flex size-10 items-center justify-center rounded-full bg-brand text-sm font-semibold text-on-brand"
-						aria-hidden="true">{initialsOf(data.user.fullName)}</span
-					>
-					<span class="hidden text-left leading-tight md:block">
-						<span class="block text-sm font-semibold">{data.user.fullName}</span>
-						<span class="block text-xs text-ink-muted">{roleLabels(data.user).join(' · ')}</span>
-					</span>
-				</a>
-				<form method="POST" action="/logout">
-					<button
-						class="flex size-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink"
-						title="Se déconnecter"
-					>
-						<LogOut class="size-5" aria-hidden="true" />
-						<span class="sr-only">Se déconnecter</span>
-					</button>
-				</form>
 			</div>
 		</header>
-
-		<main id="contenu" class="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+		<main
+			id="contenu"
+			class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-7 sm:py-8 xl:px-11 xl:py-10"
+		>
 			{@render children()}
 		</main>
 	</div>
 </div>
 
 <style>
-	.batik-band {
-		background-image:
-			radial-gradient(circle at 50% 50%, var(--color-gold-400) 1.5px, transparent 2px),
-			linear-gradient(
-				45deg,
-				transparent 46%,
-				var(--color-gold-500) 47%,
-				var(--color-gold-500) 53%,
-				transparent 54%
-			),
-			linear-gradient(
-				-45deg,
-				transparent 46%,
-				var(--color-gold-500) 47%,
-				var(--color-gold-500) 53%,
-				transparent 54%
-			);
-		background-size: 20px 20px;
-		border-block: 1px solid var(--color-gold-500);
+	@media (width >= 64rem) {
+		.workspace {
+			grid-template-columns: 15.5rem minmax(0, 1fr);
+		}
+		.collapsed {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.collapsed aside {
+			display: none;
+		}
 	}
 </style>

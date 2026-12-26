@@ -3,6 +3,7 @@
 	import { superForm } from 'sveltekit-superforms';
 	import Alert from '#lib/components/ui/Alert.svelte';
 	import PasswordField from '#lib/components/ui/PasswordField.svelte';
+	import { initialsOf } from '#lib/format.js';
 	import { roleLabels } from '#lib/domain/roles.js';
 	import { PASSWORD_MIN_LENGTH } from '#lib/domain/users.js';
 
@@ -13,21 +14,18 @@
 
 <svelte:head><title>Mon profil · Z_Pilot</title></svelte:head>
 
-<p class="eyebrow">Compte</p>
-<h1 class="mt-2 text-4xl font-semibold">Mon profil</h1>
+<h1 class="text-3xl font-semibold">Mon profil</h1>
 
-<div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+<div class="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
 	<section class="card p-6" aria-labelledby="identity-title">
-		<h2 id="identity-title" class="text-xl font-semibold">Identité</h2>
+		<div class="flex items-center gap-3 border-b border-line pb-5">
+			<span class="avatar size-14 text-lg">{initialsOf(data.user.fullName)}</span>
+			<div>
+				<h2 id="identity-title" class="text-lg font-semibold">{data.user.fullName}</h2>
+				<p class="text-sm text-ink-muted">@{data.user.username}</p>
+			</div>
+		</div>
 		<dl class="mt-4 space-y-4 text-sm">
-			<div>
-				<dt class="text-ink-muted">Nom complet</dt>
-				<dd class="mt-0.5 font-medium">{data.user.fullName}</dd>
-			</div>
-			<div>
-				<dt class="text-ink-muted">Nom d’utilisateur</dt>
-				<dd class="mt-0.5 font-mono font-medium">{data.user.username}</dd>
-			</div>
 			<div>
 				<dt class="text-ink-muted">Rôles</dt>
 				<dd class="mt-0.5 font-medium">{roleLabels(data.user).join(', ')}</dd>
@@ -39,7 +37,7 @@
 	</section>
 
 	<section class="card p-6" aria-labelledby="password-title">
-		<h2 id="password-title" class="text-xl font-semibold">Changer le mot de passe</h2>
+		<h2 id="password-title" class="text-lg font-semibold">Changer le mot de passe</h2>
 		{#if $message}<div class="mt-4"><Alert tone="success">{$message}</Alert></div>{/if}
 		<form method="POST" use:enhance class="mt-5 max-w-md space-y-5" novalidate>
 			<PasswordField

@@ -21,7 +21,7 @@
 >
 	<ArrowLeft class="size-4" aria-hidden="true" /> Utilisateurs
 </a>
-<p class="eyebrow mt-2">Administration</p>
+
 <div class="mt-2 flex flex-wrap items-center gap-3">
 	<h1 class="text-4xl font-semibold">{account.fullName}</h1>
 	<span
@@ -33,16 +33,16 @@
 </div>
 <p class="mt-1 text-sm text-ink-muted">Compte créé le {formatDate(account.createdAt)}</p>
 
-<div class="mt-8 grid max-w-5xl gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+<div class="mt-8 grid max-w-5xl items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
 	<section class="card p-6" aria-labelledby="account-title">
-		<h2 id="account-title" class="mb-5 text-xl font-semibold">Informations et rôles</h2>
+		<h2 id="account-title" class="mb-5 text-lg font-semibold">Informations et rôles</h2>
 		{#key account.id}
 			<UserForm initial={data.form} submitLabel="Enregistrer" resetOnSuccess={false} />
 		{/key}
 	</section>
 
 	<section class="card space-y-5 p-6" aria-labelledby="access-title">
-		<h2 id="access-title" class="text-xl font-semibold">Accès</h2>
+		<h2 id="access-title" class="text-lg font-semibold">Accès</h2>
 
 		{#if actionData?.accountError}<Alert tone="danger">{actionData.accountError}</Alert>{/if}
 		{#if actionData?.notice}<Alert tone="success">{actionData.notice}</Alert>{/if}

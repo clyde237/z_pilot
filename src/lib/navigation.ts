@@ -11,7 +11,12 @@ import UsersRound from '@lucide/svelte/icons/users-round';
 import type { Component } from 'svelte';
 import { meetsRequirement, type AccessRequirement, type RoleFlags } from '#lib/domain/roles.js';
 
-export const NAVIGATION_SECTIONS = ['Suivi', 'Administration', 'Compte'] as const;
+export const NAVIGATION_SECTIONS = [
+	'Espace de travail',
+	'Rapports',
+	'Administration',
+	'Compte'
+] as const;
 
 export interface NavigationItem {
 	/** Route ID without parameters, passed to `resolve()`. */
@@ -40,42 +45,42 @@ const NAVIGATION: NavigationItem[] = [
 		label: 'Mon espace',
 		icon: House,
 		requirement: 'member',
-		section: 'Suivi'
+		section: 'Espace de travail'
 	},
 	{
 		route: '/(app)/equipe',
 		label: 'Tableau de bord',
 		icon: LayoutDashboard,
 		requirement: 'chef',
-		section: 'Suivi'
+		section: 'Espace de travail'
 	},
 	{
 		route: '/(app)/equipe/objectifs',
-		label: 'Objectifs équipe',
+		label: 'Objectifs de l’équipe',
 		icon: Target,
 		requirement: 'chef',
-		section: 'Suivi'
+		section: 'Espace de travail'
 	},
 	{
 		route: '/(app)/mes-rapports',
 		label: 'Mes rapports',
 		icon: FileText,
 		requirement: 'member',
-		section: 'Suivi'
+		section: 'Rapports'
 	},
 	{
 		route: '/(app)/rapports/hebdo',
-		label: 'Rapports hebdo',
+		label: 'Hebdomadaires',
 		icon: ClipboardCheck,
 		requirement: 'chef',
-		section: 'Suivi'
+		section: 'Rapports'
 	},
 	{
 		route: '/(app)/rapports/mensuel',
-		label: 'Rapport mensuel',
+		label: 'Bilan mensuel',
 		icon: CalendarRange,
 		requirement: 'chef',
-		section: 'Suivi'
+		section: 'Rapports'
 	},
 	{
 		route: '/(app)/admin/utilisateurs',

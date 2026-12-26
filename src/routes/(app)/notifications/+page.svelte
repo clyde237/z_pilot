@@ -47,7 +47,7 @@
 				return {
 					label: 'Bilan mensuel',
 					icon: CalendarRange,
-					color: 'text-gold-500 bg-gold-50 border-gold-200 dark:bg-gold-950/40 dark:border-gold-800'
+					color: 'text-accent-ink bg-accent-soft border-line'
 				};
 			case 'weekly_report_published':
 				return {
@@ -90,7 +90,7 @@
 			<div class="flex items-center gap-2">
 				<h1 class="text-2xl font-bold text-ink sm:text-3xl">Notifications</h1>
 				{#if data.unreadCount > 0}
-					<span class="text-on-accent rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold">
+					<span class="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-on-accent">
 						{data.unreadCount} non lue{data.unreadCount > 1 ? 's' : ''}
 					</span>
 				{/if}
@@ -122,15 +122,16 @@
 	</div>
 
 	<!-- Filter Tabs -->
-	<div class="flex items-center gap-2 border-b border-line pb-3">
+	<div class="inline-flex max-w-full flex-wrap gap-1 rounded-xl bg-surface-muted p-1">
 		<button
 			type="button"
 			class={[
-				'rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
+				'min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
 				!filterUnread
-					? 'bg-brand text-on-brand'
+					? 'bg-surface text-ink shadow-xs'
 					: 'text-ink-muted hover:bg-surface-muted hover:text-ink'
 			]}
+			aria-pressed={!filterUnread}
 			onclick={() => (filterUnread = false)}
 		>
 			Toutes ({data.allNotifications.length})
@@ -138,11 +139,12 @@
 		<button
 			type="button"
 			class={[
-				'rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
+				'min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
 				filterUnread
-					? 'bg-brand text-on-brand'
+					? 'bg-surface text-ink shadow-xs'
 					: 'text-ink-muted hover:bg-surface-muted hover:text-ink'
 			]}
+			aria-pressed={filterUnread}
 			onclick={() => (filterUnread = true)}
 		>
 			Non lues ({data.unreadCount})
@@ -169,14 +171,14 @@
 			</p>
 		</div>
 	{:else}
-		<ul class="space-y-3" role="list">
+		<ul class="card divide-y divide-line overflow-hidden">
 			{#each displayedNotifications as notif (notif.id)}
 				{@const meta = getNotificationMeta(notif.type)}
 				{@const IconComponent = meta.icon}
 				<li
 					class={[
-						'relative flex flex-col gap-4 rounded-xl border p-4 transition-colors sm:flex-row sm:items-center sm:justify-between',
-						notif.readAt ? 'border-line bg-surface' : 'border-accent/40 bg-accent-soft/10 shadow-xs'
+						'relative flex flex-col gap-4 p-5 transition-colors sm:flex-row sm:items-center sm:justify-between',
+						notif.readAt ? 'border-line bg-surface' : 'bg-accent-soft/35'
 					]}
 				>
 					<div class="flex items-start gap-3.5">

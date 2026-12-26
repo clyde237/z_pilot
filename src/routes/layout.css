@@ -2,56 +2,24 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
-/*
- * Z_Pilot theme — navy and gold of the Hôtel Zingana logo on a warm cream canvas.
- * Raw palette first, then semantic tokens. Components use the semantic tokens only
- * (bg-canvas, text-ink, border-line…): each one holds its light and dark value via
- * light-dark(), so no component needs a `dark:` variant.
- */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @theme {
-	--font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
-	--font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
-
-	--color-navy-50: oklch(0.97 0.01 252);
-	--color-navy-100: oklch(0.93 0.02 252);
-	--color-navy-300: oklch(0.75 0.05 252);
-	--color-navy-500: oklch(0.5 0.08 252);
-	--color-navy-600: oklch(0.4 0.09 254);
-	--color-navy-700: oklch(0.306 0.096 256);
-	--color-navy-800: oklch(0.273 0.07 251.5);
-	--color-navy-900: oklch(0.248 0.061 251.5);
-	--color-navy-950: oklch(0.19 0.04 252);
-
-	--color-gold-50: oklch(0.97 0.015 85);
-	--color-gold-100: oklch(0.94 0.03 85);
-	--color-gold-200: oklch(0.88 0.05 85);
-	--color-gold-400: oklch(0.769 0.078 86);
-	--color-gold-500: oklch(0.675 0.113 75);
-	--color-gold-600: oklch(0.6 0.11 72);
-	--color-gold-700: oklch(0.52 0.1 70);
-
-	--color-cream: oklch(0.976 0.011 90);
-
-	/* Semantic tokens: light-dark(light value, dark value). */
-	--color-canvas: light-dark(var(--color-cream), var(--color-navy-950));
-	--color-surface: light-dark(oklch(0.995 0.004 90), oklch(0.23 0.045 252));
-	--color-surface-muted: light-dark(oklch(0.955 0.012 88), oklch(0.27 0.05 252));
-	--color-ink: light-dark(var(--color-navy-900), oklch(0.95 0.012 90));
-	--color-ink-muted: light-dark(oklch(0.45 0.03 252), oklch(0.78 0.02 90));
-	--color-line: light-dark(oklch(0.9 0.015 85), oklch(0.34 0.04 252));
-
-	--color-brand: light-dark(var(--color-navy-700), var(--color-gold-400));
-	--color-on-brand: light-dark(var(--color-cream), var(--color-navy-950));
-	/* Gold for fills, bars and rules. Not for body text: too little contrast on cream. */
-	--color-accent: var(--color-gold-500);
-	--color-accent-ink: light-dark(var(--color-gold-700), var(--color-gold-400));
-	--color-accent-soft: light-dark(var(--color-gold-50), oklch(0.28 0.04 80));
-	--color-focus: light-dark(var(--color-gold-600), var(--color-gold-400));
-
-	--color-sidebar: light-dark(var(--color-navy-800), oklch(0.17 0.035 252));
-	--color-sidebar-ink: oklch(0.95 0.012 90);
-	--color-sidebar-active: light-dark(oklch(0.326 0.063 250), oklch(0.25 0.05 252));
-
+	--font-sans: 'Public Sans Variable', system-ui, sans-serif;
+	--color-navy-950: #10152a;
+	--color-canvas: light-dark(#f8f9fc, #11131b);
+	--color-surface: light-dark(#fff, #191c26);
+	--color-surface-muted: light-dark(#f1f3f8, #262a37);
+	--color-ink: light-dark(#191e32, #f2f3fc);
+	--color-ink-muted: light-dark(#626b80, #adb4c9);
+	--color-line: light-dark(#e2e5ef, #313647);
+	--color-brand: light-dark(#4c50de, #a9acff);
+	--color-on-brand: light-dark(#fff, #15163a);
+	--color-accent: light-dark(#565ce7, #999eff);
+	--color-on-accent: var(--color-on-brand);
+	--color-accent-ink: light-dark(#4247c8, #bcc0ff);
+	--color-accent-soft: light-dark(#eeefff, #2b2e51);
+	--color-focus: var(--color-accent);
 	--color-success: light-dark(oklch(0.48 0.1 155), oklch(0.78 0.12 155));
 	--color-success-soft: light-dark(oklch(0.95 0.04 155), oklch(0.3 0.05 155));
 	--color-warning: light-dark(oklch(0.52 0.12 60), oklch(0.8 0.12 70));
@@ -62,9 +30,6 @@
 
 @layer base {
 	:root {
-		color-scheme: light dark;
-	}
-	:root[data-theme='light'] {
 		color-scheme: light;
 	}
 	:root[data-theme='dark'] {
@@ -80,7 +45,8 @@
 	h1,
 	h2,
 	h3 {
-		font-family: var(--font-serif);
+		letter-spacing: -0.035em;
+		overflow-wrap: anywhere;
 		text-wrap: balance;
 	}
 
@@ -104,18 +70,19 @@
 /* Shared building blocks. Touch targets are at least 44px high (REC-10, phone use). */
 @layer components {
 	.card {
-		@apply rounded-xl border border-line bg-surface shadow-[0_1px_2px_oklch(0.25_0.06_252/0.06)];
+		@apply min-w-0 rounded-2xl border border-line bg-surface;
+		box-shadow: 0 2px 5px #16205604;
 	}
 
 	.eyebrow {
-		@apply text-xs font-semibold tracking-[0.18em] text-accent-ink uppercase;
+		@apply text-xs font-semibold tracking-[0.08em] text-accent-ink uppercase;
 	}
 
 	.btn {
-		@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+		@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-4 py-2 text-sm font-semibold transition-all active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60;
 	}
 	.btn-primary {
-		@apply bg-brand text-on-brand hover:opacity-90;
+		@apply bg-brand text-on-brand shadow-xs hover:brightness-95;
 	}
 	.btn-secondary {
 		@apply border border-line bg-surface text-ink hover:bg-surface-muted;
@@ -125,16 +92,17 @@
 	}
 
 	.field-label {
-		@apply mb-1.5 block text-sm font-medium text-ink;
+		@apply mb-2 block text-sm font-semibold text-ink;
 	}
-	.input {
-		@apply block min-h-11 w-full rounded-lg border-line bg-surface px-3 py-2 text-ink placeholder:text-ink-muted/70 focus:border-focus focus:ring-2 focus:ring-focus/30;
+	.input,
+	.textarea {
+		@apply block min-h-11 w-full min-w-0 rounded-[10px] border-line bg-surface px-3 py-2 text-base text-ink shadow-xs transition-shadow placeholder:text-ink-muted/75 focus:border-focus focus:ring-3 focus:ring-focus/15 sm:text-sm;
 	}
 	.input[aria-invalid='true'] {
 		@apply border-danger;
 	}
 	.field-hint {
-		@apply mt-1.5 text-sm text-ink-muted;
+		@apply mt-1.5 text-xs leading-relaxed text-ink-muted;
 	}
 	.field-error {
 		@apply mt-1.5 text-sm font-medium text-danger;
@@ -146,5 +114,138 @@
 	}
 	.checkbox:not(:checked) {
 		background-color: var(--color-surface);
+	}
+}
+
+@layer base {
+	button:enabled,
+	summary,
+	select {
+		cursor: pointer;
+	}
+	svg.lucide {
+		stroke-width: 1.8;
+	}
+	body {
+		font-size: 0.9375rem;
+		letter-spacing: -0.012em;
+	}
+	dialog {
+		box-shadow: 0 20px 90px #10152a29;
+	}
+	input,
+	textarea,
+	select {
+		max-width: 100%;
+	}
+	input:disabled,
+	textarea:disabled {
+		cursor: default;
+	}
+	::selection {
+		background: var(--color-accent-soft);
+		color: var(--color-accent-ink);
+	}
+}
+@layer components {
+	.btn-ghost {
+		@apply text-ink-muted hover:bg-surface-muted hover:text-ink;
+	}
+	.badge {
+		@apply inline-flex rounded-md bg-accent-soft px-2 py-1 font-medium text-accent-ink;
+	}
+	.avatar {
+		@apply inline-grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent-ink;
+	}
+	.period {
+		@apply inline-flex max-w-full items-center rounded-xl border border-line bg-surface text-center text-xs font-medium shadow-xs sm:text-sm;
+	}
+	.period a {
+		@apply grid size-11 shrink-0 place-items-center rounded-xl text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink;
+	}
+	.metric {
+		@apply flex min-w-0 flex-col items-start gap-2 p-4 sm:p-5;
+	}
+	.metric dt {
+		@apply flex flex-wrap items-center gap-2 text-[13px] font-medium text-ink-muted;
+	}
+	.metric dd {
+		@apply mt-auto text-[1.7rem] font-semibold tracking-tight tabular-nums;
+	}
+	.metric dd small {
+		@apply text-base font-normal text-ink-muted;
+	}
+}
+h1 {
+	font-size: clamp(1.55rem, 2.3vw, 2rem);
+	line-height: 1.2;
+	letter-spacing: -0.045em;
+	font-weight: 650;
+}
+h1 + p {
+	font-size: 0.9rem;
+	line-height: 1.6;
+}
+#contenu {
+	overflow-wrap: anywhere;
+}
+#contenu h2 {
+	letter-spacing: -0.025em;
+}
+#contenu table {
+	font-variant-numeric: tabular-nums;
+}
+#contenu th {
+	background: var(--color-surface-muted);
+	font-size: 0.75rem;
+	letter-spacing: 0;
+	text-transform: none;
+	color: var(--color-ink-muted);
+}
+#contenu tbody tr:hover {
+	background: color-mix(in srgb, var(--color-accent-soft) 35%, transparent);
+}
+@media (width < 40rem) {
+	#contenu .card {
+		padding-inline: min(1rem, 4vw);
+	}
+	#contenu .card:has(> ul, > table, > li),
+	#contenu .card.overflow-hidden {
+		padding-inline: 0;
+	}
+	[role='dialog'] > div {
+		max-height: 92dvh;
+		overflow-y: auto;
+	}
+}
+.report-sheet > div:first-child {
+	background: linear-gradient(115deg, var(--color-accent-soft), var(--color-surface));
+	padding: 1.5rem;
+	border-radius: 12px;
+	border: none;
+}
+.report-sheet .section-index {
+	display: inline-block;
+	font-size: 0.8rem;
+	letter-spacing: 0.02em;
+	color: var(--color-accent-ink);
+	margin-right: 0.75rem;
+	font-variant-numeric: tabular-nums;
+}
+.report-sheet section {
+	min-width: 0;
+}
+@media print {
+	#app-sidebar,
+	.workspace header,
+	.workspace .btn {
+		display: none;
+	}
+	.workspace {
+		display: block;
+	}
+	.report-sheet {
+		border: none;
+		box-shadow: none;
 	}
 }

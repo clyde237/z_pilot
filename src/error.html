@@ -4,16 +4,25 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>%sveltekit.status% · Z_Pilot</title>
+		<script>
+			try {
+				if (localStorage.getItem('z-pilot.theme') === 'dark') {
+					document.documentElement.style.colorScheme = 'dark';
+				}
+			} catch {
+				// Storage unavailable.
+			}
+		</script>
 		<style>
 			:root {
-				color-scheme: light dark;
-				--canvas: light-dark(oklch(0.976 0.011 90), oklch(0.19 0.04 252));
-				--surface: light-dark(oklch(0.995 0.004 90), oklch(0.23 0.045 252));
+				color-scheme: light;
+				--canvas: light-dark(#f8f9fc, oklch(0.19 0.04 252));
+				--surface: light-dark(#fff, oklch(0.23 0.045 252));
 				--ink: light-dark(oklch(0.248 0.061 251.5), oklch(0.95 0.012 90));
 				--muted: light-dark(oklch(0.45 0.03 252), oklch(0.78 0.02 90));
-				--line: light-dark(oklch(0.9 0.015 85), oklch(0.34 0.04 252));
-				--accent: oklch(0.675 0.113 75);
-				--accent-ink: light-dark(oklch(0.52 0.1 70), oklch(0.769 0.078 86));
+				--line: light-dark(#e2e5ef, oklch(0.34 0.04 252));
+				--accent: #4c50de;
+				--accent-ink: light-dark(#4247c8, #bcc0ff);
 			}
 			body {
 				margin: 0;
@@ -31,7 +40,7 @@
 				width: 100%;
 				background: var(--surface);
 				border: 1px solid var(--line);
-				border-top: 3px solid var(--accent);
+
 				border-radius: 12px;
 				padding: 32px 24px;
 				text-align: center;
@@ -45,7 +54,7 @@
 			}
 			h1 {
 				margin: 8px 0 12px;
-				font-family: ui-serif, Georgia, serif;
+				font-family: inherit;
 				font-size: 1.75rem;
 			}
 			p.hint {

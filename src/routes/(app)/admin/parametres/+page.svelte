@@ -31,8 +31,7 @@
 
 <div class="flex flex-wrap items-end justify-between gap-4">
 	<div>
-		<p class="eyebrow">Administration</p>
-		<h1 class="mt-2 text-4xl font-semibold">Paramètres de l’application</h1>
+		<h1 class="text-3xl font-semibold">Paramètres de l’application</h1>
 		<p class="mt-2 text-ink-muted">
 			Personnalisez l’identité de l’établissement, les jours ouvrés et les règles de session.
 		</p>
@@ -50,18 +49,15 @@
 	action="?/save"
 	use:enhance
 	enctype="multipart/form-data"
-	class="mt-8 space-y-8"
+	class="mt-8 grid items-start gap-6 xl:grid-cols-2"
 	novalidate
 >
 	<!-- Identité et Export Word -->
 	<section class="card p-6 sm:p-8" aria-labelledby="branding-heading">
-		<h2 id="branding-heading" class="text-xl font-semibold">Identité de l’établissement</h2>
-		<p class="mt-1 text-sm text-ink-muted">
-			Ces informations figurent dans les en-têtes de l’application et les rapports Word exportés
-			(EF-EXP-04).
-		</p>
+		<h2 id="branding-heading" class="text-lg font-semibold">Identité de l’établissement</h2>
+		<p class="mt-1 text-sm text-ink-muted">Ces informations figurent dans vos rapports Word.</p>
 
-		<div class="mt-6 grid gap-6 sm:grid-cols-2">
+		<div class="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-1">
 			<TextField
 				label="Nom de l’organisation"
 				name="organizationName"
@@ -80,7 +76,7 @@
 			/>
 		</div>
 
-		<div class="mt-6 grid gap-6 sm:grid-cols-2">
+		<div class="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-1">
 			<div>
 				<label class="field-label" for="primaryColor">Couleur principale</label>
 				<div class="flex items-center gap-3">
@@ -161,7 +157,7 @@
 
 	<!-- Organisation du travail et Sessions -->
 	<section class="card p-6 sm:p-8" aria-labelledby="work-heading">
-		<h2 id="work-heading" class="text-xl font-semibold">Fonctionnement et Sécurité</h2>
+		<h2 id="work-heading" class="text-lg font-semibold">Jours ouvrés et sécurité</h2>
 		<p class="mt-1 text-sm text-ink-muted">
 			Jours d’activité pris en compte pour les rappels automatiques et durée de validité des
 			sessions.
@@ -171,7 +167,7 @@
 		<div class="mt-6">
 			<span class="field-label">Jours ouvrés du département</span>
 			<p class="mb-3 text-sm text-ink-muted">
-				Définit les jours de la semaine pris en compte pour les tâches et alertes (RG-01).
+				Définit les jours de la semaine pris en compte pour les tâches et alertes.
 			</p>
 
 			<div class="flex flex-wrap gap-2">
@@ -224,13 +220,13 @@
 				<p class="field-error">{$errors.sessionDurationDays[0]}</p>
 			{/if}
 			<p class="field-hint">
-				Définit l’expiration des cookies de session pour les utilisateurs inactifs (EF-AUT-02, 7
-				jours par défaut).
+				Définit l’expiration des cookies de session pour les utilisateurs inactifs (7 jours par
+				défaut).
 			</p>
 		</div>
 	</section>
 
-	<div class="flex justify-end">
+	<div class="flex justify-end xl:col-span-2">
 		<button class="btn btn-primary min-w-44" disabled={$submitting}>
 			{$submitting ? 'Enregistrement…' : 'Enregistrer les modifications'}
 		</button>

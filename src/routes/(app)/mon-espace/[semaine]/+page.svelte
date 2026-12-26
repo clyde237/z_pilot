@@ -1,9 +1,14 @@
 <script lang="ts">
+	import ProgressRing from '#lib/components/ui/ProgressRing.svelte';
+	import WeekHeader from '#lib/components/ui/WeekHeader.svelte';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
+	import MessageSquare from '@lucide/svelte/icons/message-square';
+	import Chart from '@lucide/svelte/icons/chart-no-axes-column';
 	import Check from '@lucide/svelte/icons/check';
-	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Lock from '@lucide/svelte/icons/lock';
 	import Unlock from '@lucide/svelte/icons/unlock';
 	import X from '@lucide/svelte/icons/x';
@@ -21,55 +26,22 @@
 	let showReopenModal = $state(false);
 	let reopenedReason = $state('');
 	let isReopening = $state(false);
+	let filter = $state('Toutes');
+	const tabs = ['Toutes', 'À faire', 'Terminées'];
+	const visibleTasks = $derived(
+		week.tasks.filter((task) => filter === 'Toutes' || task.isDone === (filter === 'Terminées'))
+	);
 </script>
 
 <svelte:head>
 	<title>{formatWeekLabel(data.weekStart)} · Mon espace · Z_Pilot</title>
 </svelte:head>
 
-<!-- En-tête et Sélecteur de semaine (EF-MEM-01, EF-MEM-05) -->
-<div class="flex flex-wrap items-center justify-between gap-4">
-	<div>
-		<p class="eyebrow">Mon espace</p>
-		<h1 class="mt-1 text-2xl font-semibold sm:text-3xl">
-			{formatWeekLabel(data.weekStart)}
-		</h1>
-	</div>
-
-	<!-- Navigation entre semaines -->
-	<div class="flex items-center gap-2">
-		<a
-			href={resolve('/(app)/mon-espace/[semaine]', { semaine: data.prevWeek })}
-			class="btn btn-secondary px-3 py-2 text-xs"
-			title="Semaine précédente"
-		>
-			<ChevronLeft class="size-4" aria-hidden="true" />
-			<span class="hidden sm:inline">Précédente</span>
-		</a>
-
-		{#if !data.isCurrentWeek}
-			<a
-				href={resolve('/(app)/mon-espace')}
-				class="btn btn-secondary px-3 py-2 text-xs font-semibold text-accent-ink"
-			>
-				Semaine en cours
-			</a>
-		{/if}
-
-		<a
-			href={resolve('/(app)/mon-espace/[semaine]', { semaine: data.nextWeek })}
-			class="btn btn-secondary px-3 py-2 text-xs"
-			title="Semaine suivante"
-		>
-			<span class="hidden sm:inline">Suivante</span>
-			<ChevronRight class="size-4" aria-hidden="true" />
-		</a>
-	</div>
-</div>
+<WeekHeader title="Mes tâches" route="/(app)/mon-espace" period={data} />
 
 {#if isLocked}
 	<div class="mt-6">
-		<Alert tone="danger">
+		<Alert tone="success">
 			<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 				<div>
 					<div class="flex items-center gap-2 font-medium">
@@ -77,13 +49,20 @@
 						<span>Cette semaine est clôturée et le rapport hebdomadaire est publié.</span>
 					</div>
 					<p class="mt-1 text-xs opacity-90">
-						Vos tâches, notes et difficultés sont désormais figées en lecture seule (RG-06).
+						Vos tâches, notes et difficultés sont en lecture seule.
+						{#if data.publishedReportId}
+							<a
+								class="font-semibold underline underline-offset-2"
+								href={resolve('/(app)/mes-rapports/[id]', { id: data.publishedReportId })}
+								>Consulter le rapport</a
+							>
+						{/if}
 					</p>
 				</div>
 				{#if data.canReopen}
 					<button
 						type="button"
-						class="btn btn-secondary inline-flex items-center gap-1.5 self-start border-danger/30 px-3 py-1.5 text-xs font-semibold text-danger hover:bg-danger-soft sm:self-center"
+						class="btn btn-secondary inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-xs font-semibold sm:self-center"
 						onclick={() => {
 							reopenedReason = '';
 							showReopenModal = true;
@@ -129,246 +108,273 @@
 	</div>
 {/if}
 
-<!-- Jauge de progression de la semaine (RG-03, CDC §9) -->
-<section class="card mt-6 p-6 sm:p-8" aria-labelledby="progress-title">
-	<div class="flex items-baseline justify-between gap-4">
-		<h2 id="progress-title" class="text-lg font-semibold sm:text-xl">Progression de la semaine</h2>
-		{#if prog.progressPct !== null}
-			<span class="font-serif text-3xl font-bold text-accent-ink tabular-nums sm:text-4xl">
-				{prog.progressPct} %
-			</span>
-		{:else}
-			<span class="rounded-full bg-surface-muted px-3 py-1 text-sm font-medium text-ink-muted">
-				Aucun objectif défini
-			</span>
-		{/if}
-	</div>
-
-	{#if prog.progressPct !== null}
-		<div class="mt-4 h-3.5 w-full overflow-hidden rounded-full bg-surface-muted p-0.5">
-			<div
-				class="h-full rounded-full bg-accent transition-all duration-300"
-				style="width: {prog.progressPct}%"
-			></div>
-		</div>
-
-		<div class="mt-3 flex items-center justify-between text-xs text-ink-muted">
-			<span>
-				{prog.completedTasksCount} sur {prog.totalTasksCount} tâche{prog.totalTasksCount > 1
-					? 's'
-					: ''} réalisée{prog.completedTasksCount > 1 ? 's' : ''}
-			</span>
-			<span class="tabular-nums">
-				Poids réalisé : {prog.achievedWeight.toFixed(1)} / {prog.totalWeight}
-			</span>
-		</div>
-	{/if}
-</section>
-
-<!-- Liste des tâches de la semaine (EF-MEM-01, EF-MEM-02, EF-MEM-03, EF-OBJ-05) -->
-<section class="mt-8 space-y-4" aria-labelledby="tasks-title">
-	<div class="flex items-center justify-between">
-		<h2 id="tasks-title" class="text-xl font-semibold">Tâches assignées</h2>
-		<span class="text-xs text-ink-muted">
-			{week.tasks.length} tâche{week.tasks.length > 1 ? 's' : ''}
-		</span>
-	</div>
-
-	{#if week.tasks.length === 0}
-		<div class="card p-8 text-center text-ink-muted">
-			<p class="font-medium text-ink">Aucune tâche assignée pour cette semaine.</p>
-			<p class="mt-1 text-sm">
-				Le chef de département n’a pas encore défini vos objectifs pour cette période.
+<section
+	class="card mt-6 grid grid-cols-2 items-stretch sm:grid-cols-[1.6fr_1fr_1fr] sm:divide-x sm:divide-line"
+	aria-label="Bilan de la semaine"
+>
+	<div
+		class="col-span-2 flex items-center gap-5 border-b border-line p-5 sm:col-span-1 sm:border-b-0"
+	>
+		<ProgressRing value={prog.progressPct} />
+		<div>
+			<h2 class="text-sm font-medium text-ink-muted">Progression</h2>
+			<p class="my-1 text-3xl font-semibold tracking-tight">
+				{prog.progressPct === null ? '—' : prog.progressPct + ' %'}
+			</p>
+			<p class="text-xs text-ink-muted">
+				{prog.progressPct === null
+					? 'Aucun objectif défini'
+					: 'Poids réalisé : ' +
+						prog.achievedWeight.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) +
+						' / ' +
+						prog.totalWeight}
 			</p>
 		</div>
-	{:else}
-		<ul class="space-y-4">
-			{#each week.tasks as task (task.id)}
-				{@const weightInfo = TASK_WEIGHT_LABELS[task.weight] ?? {
-					label: `Poids ${task.weight}`,
-					shortLabel: `Poids ${task.weight}`
-				}}
-				{@const isQuantitative = task.targetValue !== null && task.targetValue > 0}
-				<li class="card p-5 transition-colors hover:border-line/80 sm:p-6">
-					<!-- Formulaire de cochage & mise à jour (REC-10: mobile first, touch targets >= 44px) -->
-					<form method="POST" action="?/updateTask" use:enhance class="space-y-4">
-						<input type="hidden" name="taskId" value={task.id} />
+	</div>
+	<div class="metric justify-center">
+		<h2 class="flex items-center gap-2 text-sm font-medium text-ink-muted">
+			<CircleCheck class="size-4 text-success" />Terminées
+		</h2>
+		<p class="text-3xl font-semibold">
+			{prog.completedTasksCount}
+			<span class="text-base font-normal text-ink-muted">/ {prog.totalTasksCount}</span>
+		</p>
+	</div>
+	<div class="metric justify-center">
+		<h2 class="flex items-center gap-2 text-sm font-medium text-ink-muted">
+			<CircleDashed class="size-4 text-warning" />À faire
+		</h2>
+		<p class="text-3xl font-semibold">{prog.totalTasksCount - prog.completedTasksCount}</p>
+	</div>
+</section>
+<div class="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
+	<section aria-label="Tâches assignées" class="min-w-0">
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+			<h2 class="flex items-center gap-2 text-lg font-semibold">
+				<ListChecks class="size-5 text-ink-muted" />Tâches assignées
+			</h2>
+			<div class="inline-flex rounded-xl bg-surface-muted p-1">
+				{#each tabs as tab (tab)}
+					<button
+						class={[
+							'min-h-11 rounded-lg px-3 text-xs font-medium',
+							filter === tab ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
+						]}
+						aria-pressed={filter === tab}
+						onclick={() => (filter = tab)}>{tab}</button
+					>
+				{/each}
+			</div>
+		</div>
+		{#if week.tasks.length === 0}
+			<div class="card p-8 text-center text-ink-muted">
+				<p class="font-medium text-ink">Aucune tâche assignée pour cette semaine.</p>
+				<p class="mt-1 text-sm">
+					Le chef de département n’a pas encore défini vos objectifs pour cette période.
+				</p>
+			</div>
+		{:else if !visibleTasks.length}
+			<p class="card p-8 text-center text-sm text-ink-muted">
+				{filter === 'À faire'
+					? 'Toutes les tâches sont terminées.'
+					: 'Aucune tâche terminée pour le moment.'}
+			</p>
+		{:else}
+			<ul class="card divide-y divide-line">
+				{#each visibleTasks as task (task.id)}
+					{@const weightInfo = TASK_WEIGHT_LABELS[task.weight] ?? {
+						label: `Poids ${task.weight}`,
+						shortLabel: `Poids ${task.weight}`
+					}}
+					{@const isQuantitative = task.targetValue !== null && task.targetValue > 0}
+					<li class="px-3 py-4 sm:px-5">
+						<!-- Formulaire de cochage & mise à jour (REC-10: mobile first, touch targets >= 44px) -->
+						<form method="POST" action="?/updateTask" use:enhance class="space-y-4">
+							<input type="hidden" name="taskId" value={task.id} />
 
-						<div class="flex items-start gap-4">
-							<!-- Case à cocher pour tâche qualitative -->
-							{#if !isQuantitative}
-								<label class="flex size-11 shrink-0 cursor-pointer items-center justify-center">
-									<input
-										type="checkbox"
-										name="isDone"
-										value="true"
-										checked={task.isDone}
-										disabled={isLocked}
-										onchange={(e) => (e.currentTarget.form as HTMLFormElement)?.requestSubmit()}
-										class="checkbox size-6"
-									/>
-									<span class="sr-only">Cocher comme réalisée</span>
-								</label>
-							{:else}
-								<!-- Indicateur tâche quantitative -->
-								<div
-									class={[
-										'flex size-11 shrink-0 items-center justify-center rounded-lg border text-sm font-semibold',
-										task.isDone
-											? 'border-success/30 bg-success-soft text-success'
-											: 'border-line bg-surface-muted text-ink-muted'
-									]}
-								>
-									{#if task.isDone}
-										<Check class="size-5" aria-hidden="true" />
-									{:else}
-										<span class="font-mono text-xs">{task.weight}x</span>
-									{/if}
-								</div>
-							{/if}
-
-							<div class="min-w-0 flex-1">
-								<div class="flex flex-wrap items-center gap-2">
-									<p
+							<div class="flex items-start gap-2">
+								<!-- Case à cocher pour tâche qualitative -->
+								{#if !isQuantitative}
+									<label class="flex size-11 shrink-0 cursor-pointer items-center justify-center">
+										<input
+											type="checkbox"
+											name="isDone"
+											value="true"
+											checked={task.isDone}
+											disabled={isLocked}
+											onchange={(e) => (e.currentTarget.form as HTMLFormElement)?.requestSubmit()}
+											class="checkbox size-5"
+										/>
+										<span class="sr-only">Marquer « {task.title} » comme réalisée</span>
+									</label>
+								{:else}
+									<!-- Indicateur tâche quantitative -->
+									<div
 										class={[
-											'text-base font-semibold sm:text-lg',
-											task.isDone && 'text-ink-muted line-through decoration-line'
+											'flex size-11 shrink-0 items-center justify-center rounded-xl text-sm font-semibold',
+											task.isDone
+												? 'border-success/30 bg-success-soft text-success'
+												: 'border-line bg-surface-muted text-ink-muted'
 										]}
 									>
-										{task.title}
-									</p>
+										{#if task.isDone}
+											<Check class="size-5" aria-hidden="true" />
+										{:else}
+											<Chart class="size-5 text-accent-ink" />
+										{/if}
+									</div>
+								{/if}
 
-									<div class="flex flex-wrap items-center gap-1.5 text-xs">
-										<span
-											class="rounded-full bg-surface-muted px-2.5 py-0.5 font-medium text-ink-muted"
+								<div class="min-w-0 flex-1 pt-2">
+									<div class="flex flex-wrap items-center gap-2">
+										<p
+											class={[
+												'text-[15px] font-semibold',
+												task.isDone && 'text-ink-muted line-through decoration-line'
+											]}
 										>
-											{weightInfo.shortLabel}
-										</span>
+											{task.title}
+										</p>
 
-										{#if task.plannedDay}
+										<div class="flex flex-wrap items-center gap-1.5 text-xs">
 											<span
 												class="rounded-full bg-surface-muted px-2.5 py-0.5 font-medium text-ink-muted"
 											>
-												{ISO_DAY_NAMES[task.plannedDay] ?? `Jour ${task.plannedDay}`}
+												{weightInfo.label} · {weightInfo.shortLabel}
 											</span>
-										{/if}
-									</div>
-								</div>
 
-								{#if task.description}
-									<p class="mt-1 text-sm text-ink-muted">{task.description}</p>
-								{/if}
-
-								<!-- Tâche quantitative : champ de saisie de la valeur réalisée -->
-								{#if isQuantitative}
-									<div class="mt-4 flex flex-wrap items-center gap-3">
-										<label class="text-sm font-medium" for="achieved-{task.id}"> Réalisé : </label>
-										<div class="flex items-center gap-2">
-											<input
-												id="achieved-{task.id}"
-												name="achievedValue"
-												type="number"
-												step="any"
-												min="0"
-												value={task.achievedValue ?? 0}
-												disabled={isLocked}
-												onblur={(e) => (e.currentTarget.form as HTMLFormElement)?.requestSubmit()}
-												class="input h-10 w-24 text-center tabular-nums"
-											/>
-											<span class="text-sm text-ink-muted">
-												/ {task.targetValue}
-												{task.unit}
-											</span>
+											{#if task.plannedDay}
+												<span
+													class="rounded-full bg-surface-muted px-2.5 py-0.5 font-medium text-ink-muted"
+												>
+													{ISO_DAY_NAMES[task.plannedDay] ?? `Jour ${task.plannedDay}`}
+												</span>
+											{/if}
 										</div>
-										<button
-											type="submit"
-											class="btn btn-secondary h-10 px-3 text-xs"
-											disabled={isLocked}
-										>
-											Mettre à jour
-										</button>
 									</div>
-								{/if}
 
-								<!-- Note libre de fin de tâche (EF-MEM-03) -->
-								<div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-									<input
-										type="text"
-										name="note"
-										value={task.note ?? ''}
-										disabled={isLocked}
-										placeholder="Ajouter une note ou préciser le résultat..."
-										onblur={(e) => {
-											if (e.currentTarget.value !== (task.note ?? '')) {
-												(e.currentTarget.form as HTMLFormElement)?.requestSubmit();
-											}
-										}}
-										class="input h-10 flex-1 text-sm placeholder:text-ink-muted/60"
-									/>
-									<button
-										type="submit"
-										class="btn btn-secondary h-10 px-3 text-xs whitespace-nowrap"
-										disabled={isLocked}
-									>
-										Enregistrer note
-									</button>
+									{#if task.description}
+										<p class="mt-1 text-sm text-ink-muted">{task.description}</p>
+									{/if}
+
+									<!-- Tâche quantitative : champ de saisie de la valeur réalisée -->
+									{#if isQuantitative}
+										<div class="mt-4 flex flex-wrap items-center gap-3">
+											<label class="text-sm font-medium" for="achieved-{task.id}">
+												Réalisé :
+											</label>
+											<div class="flex flex-wrap items-center gap-2">
+												<input
+													id="achieved-{task.id}"
+													name="achievedValue"
+													type="number"
+													step="any"
+													min="0"
+													value={task.achievedValue ?? 0}
+													disabled={isLocked}
+													onblur={(e) => (e.currentTarget.form as HTMLFormElement)?.requestSubmit()}
+													class="input h-10 w-24 text-center tabular-nums"
+												/>
+												<span class="text-sm text-ink-muted">
+													/ {task.targetValue}
+													{task.unit}
+												</span>
+											</div>
+											<button
+												type="submit"
+												class="btn btn-secondary h-10 px-3 text-xs"
+												disabled={isLocked}
+											>
+												Mettre à jour
+											</button>
+										</div>
+									{/if}
+
+									<details class="mt-2">
+										<summary
+											class="flex min-h-11 items-center gap-2 text-[13px] text-ink-muted hover:text-accent-ink"
+										>
+											<MessageSquare class="size-4 shrink-0" />{task.note ||
+												(isLocked ? 'Aucune note' : 'Ajouter une note')}
+										</summary>
+										<div class="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center">
+											<input
+												type="text"
+												name="note"
+												aria-label="Note pour {task.title}"
+												value={task.note ?? ''}
+												disabled={isLocked}
+												placeholder="Ajouter une note ou préciser le résultat..."
+												onblur={(e) => {
+													if (e.currentTarget.value !== (task.note ?? '')) {
+														(e.currentTarget.form as HTMLFormElement)?.requestSubmit();
+													}
+												}}
+												class="input h-10 flex-1 text-sm placeholder:text-ink-muted/60"
+											/>
+											<button
+												type="submit"
+												class="btn btn-secondary h-10 px-3 text-xs whitespace-nowrap"
+												disabled={isLocked}
+											>
+												Enregistrer
+											</button>
+										</div>
+									</details>
 								</div>
 							</div>
-						</div>
-					</form>
-				</li>
-			{/each}
-		</ul>
-	{/if}
-</section>
-
-<!-- Difficultés rencontrées cette semaine (EF-MEM-04) -->
-<section class="card mt-8 p-6 sm:p-8" aria-labelledby="difficulties-heading">
-	<h2 id="difficulties-heading" class="text-xl font-semibold">
-		Difficultés rencontrées cette semaine
-	</h2>
-	<p class="mt-1 text-sm text-ink-muted">
-		Signalez vos blocages, contraintes ou difficultés pour qu'ils soient repris dans le rapport
-		hebdomadaire.
-	</p>
-
-	<form
-		method="POST"
-		action="?/saveDifficulties"
-		use:enhance={() => {
-			savingDifficulties = true;
-			return async ({ update }) => {
-				await update();
-				savingDifficulties = false;
-			};
-		}}
-		class="mt-4 space-y-4"
-	>
-		<textarea
-			name="difficulties"
-			rows="4"
-			disabled={isLocked}
-			value={data.weekData.difficulties}
-			placeholder="Saisissez ici les blocages ou difficultés rencontrés au cours de la semaine..."
-			class="input block w-full resize-y text-sm"></textarea>
-
-		{#if !isLocked}
-			<div class="flex items-center justify-between">
-				{#if form?.savedDifficulties}
-					<span class="text-xs font-medium text-success">
-						✓ Difficultés enregistrées avec succès
-					</span>
-				{:else}
-					<span></span>
-				{/if}
-				<button class="btn btn-primary" disabled={savingDifficulties}>
-					{savingDifficulties ? 'Enregistrement…' : 'Enregistrer les difficultés'}
-				</button>
-			</div>
+						</form>
+					</li>
+				{/each}
+			</ul>
 		{/if}
-	</form>
-</section>
+	</section>
 
+	<!-- Difficultés rencontrées (EF-MEM-04) -->
+	<section class="card p-5" aria-labelledby="difficulties-heading">
+		<h2 id="difficulties-heading" class="text-lg font-semibold">Difficultés rencontrées</h2>
+		<p class="mt-1 text-sm text-ink-muted">
+			Ces informations figureront dans le rapport hebdomadaire.
+		</p>
+
+		<form
+			method="POST"
+			action="?/saveDifficulties"
+			use:enhance={() => {
+				savingDifficulties = true;
+				return async ({ update }) => {
+					await update();
+					savingDifficulties = false;
+				};
+			}}
+			class="mt-4 space-y-4"
+		>
+			<textarea
+				name="difficulties"
+				aria-labelledby="difficulties-heading"
+				rows="6"
+				disabled={isLocked}
+				value={data.weekData.difficulties}
+				placeholder="Décrivez vos difficultés…"
+				class="input block w-full resize-y text-sm"></textarea>
+
+			{#if !isLocked}
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					{#if form?.savedDifficulties}
+						<span class="text-xs font-medium text-success">
+							✓ Difficultés enregistrées avec succès
+						</span>
+					{:else}
+						<span></span>
+					{/if}
+					<button class="btn btn-secondary w-full" disabled={savingDifficulties}>
+						{savingDifficulties ? 'Enregistrement…' : 'Enregistrer'}
+					</button>
+				</div>
+			{/if}
+		</form>
+	</section>
+</div>
 {#if showReopenModal}
 	<div
 		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
@@ -389,7 +395,7 @@
 							Rouvrir la semaine clôturée
 						</h3>
 						<p class="text-xs text-ink-muted">
-							Action réservée ({data.userRoleLabel}) · Règle RG-06
+							Action réservée ({data.userRoleLabel})
 						</p>
 					</div>
 				</div>

@@ -39,46 +39,26 @@
 </svelte:head>
 
 <div class="space-y-8">
-	<!-- Page Header & Month Selector -->
 	<div class="flex flex-wrap items-center justify-between gap-4">
-		<div>
-			<p class="eyebrow">Rapports d'activité</p>
-			<h1 class="mt-1 text-2xl font-semibold sm:text-3xl">
-				Rapport mensuel · {prep.monthLabel}
-			</h1>
-		</div>
-
-		<!-- Navigation entre mois -->
-		<div class="flex items-center gap-2">
-			<a
-				href="{resolve('/(app)/rapports/mensuel')}?mois={data.prevMonthParam}"
-				class="btn btn-secondary px-3 py-2 text-xs"
-				title="Mois précédent"
-			>
-				<ChevronLeft class="size-4" aria-hidden="true" />
-				<span class="hidden sm:inline">Mois précédent</span>
-			</a>
-
-			{#if !data.isCurrentMonth}
+		<h1>Rapport mensuel</h1>
+		<div class="flex flex-wrap items-center gap-2">
+			<nav class="period" aria-label="Choisir le mois">
 				<a
-					href={resolve('/(app)/rapports/mensuel')}
-					class="btn btn-secondary px-3 py-2 text-xs font-semibold text-accent-ink"
+					href="{resolve('/(app)/rapports/mensuel')}?mois={data.prevMonthParam}"
+					aria-label="Mois précédent"><ChevronLeft class="size-4" /></a
 				>
-					Mois en cours
-				</a>
-			{/if}
-
-			<a
-				href="{resolve('/(app)/rapports/mensuel')}?mois={data.nextMonthParam}"
-				class="btn btn-secondary px-3 py-2 text-xs"
-				title="Mois suivant"
-			>
-				<span class="hidden sm:inline">Mois suivant</span>
-				<ChevronRight class="size-4" aria-hidden="true" />
-			</a>
+				<span class="px-4">{prep.monthLabel}</span>
+				<a
+					href="{resolve('/(app)/rapports/mensuel')}?mois={data.nextMonthParam}"
+					aria-label="Mois suivant"><ChevronRight class="size-4" /></a
+				>
+			</nav>
+			{#if !data.isCurrentMonth}<a
+					class="btn btn-ghost text-accent-ink"
+					href={resolve('/(app)/rapports/mensuel')}>Ce mois</a
+				>{/if}
 		</div>
 	</div>
-
 	{#if form?.error}
 		<Alert tone="danger">{form.error}</Alert>
 	{/if}
@@ -105,8 +85,7 @@
 								hour: '2-digit',
 								minute: '2-digit'
 							}
-						)}. Vous pouvez le consulter, l'exporter en Word ou générer une nouvelle version
-						consolidée.
+						)}. Vous pouvez le consulter ou générer une nouvelle version consolidée.
 					</p>
 				</div>
 				<div class="flex items-center gap-2">
@@ -117,14 +96,14 @@
 						<Eye class="size-3.5" aria-hidden="true" />
 						<span>Consulter</span>
 					</a>
-					<a
-						href={resolve('/api/export/mensuel/[id]', { id: prep.latestMonthlyReport.id })}
-						download
-						class="btn btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
-					>
-						<Download class="size-3.5" aria-hidden="true" />
-						<span>Word (.docx)</span>
-					</a>
+					{#if data.allReports.find((r) => r.id === prep.latestMonthlyReport?.id)?.snapshot?.keyIndicators}<a
+							href={resolve('/api/export/mensuel/[id]', { id: prep.latestMonthlyReport.id })}
+							download
+							class="btn btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
+						>
+							<Download class="size-3.5" aria-hidden="true" />
+							<span>Word (.docx)</span>
+						</a>{/if}
 				</div>
 			</div>
 		</div>
@@ -134,11 +113,9 @@
 	<section class="card p-6 sm:p-8" aria-labelledby="consolidation-title">
 		<div class="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
 			<div>
-				<h2 id="consolidation-title" class="text-lg font-semibold sm:text-xl">
-					Périmètre de consolidation du mois
-				</h2>
+				<h2 id="consolidation-title" class="text-lg font-semibold sm:text-xl">Bilan du mois</h2>
 				<p class="text-xs text-ink-muted">
-					Règle RG-10 & CDC §5.2 : une semaine est rattachée au mois qui contient son mercredi.
+					Une semaine est rattachée au mois qui contient son mercredi.
 				</p>
 			</div>
 			<div class="text-right">
@@ -163,26 +140,26 @@
 
 		<!-- Metrics Quick Glance -->
 		<div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-			<div class="rounded-xl border border-line bg-surface p-4">
+			<div class="rounded-xl bg-surface-muted/70 p-4">
 				<span class="text-xs font-medium text-ink-muted">Taux moyen d'atteinte</span>
-				<p class="mt-1 font-serif text-2xl font-bold text-accent-ink">
+				<p class="mt-1 text-2xl font-bold text-accent-ink">
 					{prep.teamAveragePct !== null ? `${prep.teamAveragePct} %` : '—'}
 				</p>
 			</div>
-			<div class="rounded-xl border border-line bg-surface p-4">
+			<div class="rounded-xl bg-surface-muted/70 p-4">
 				<span class="text-xs font-medium text-ink-muted">Objectifs réalisés</span>
 				<p class="mt-1 text-2xl font-bold text-ink">
 					{prep.totalTasksCompleted}
 					<span class="text-sm font-normal text-ink-muted">/ {prep.totalTasksAssigned}</span>
 				</p>
 			</div>
-			<div class="rounded-xl border border-line bg-surface p-4">
+			<div class="rounded-xl bg-surface-muted/70 p-4">
 				<span class="text-xs font-medium text-ink-muted">Membres pris en compte</span>
 				<p class="mt-1 text-2xl font-bold text-ink">
 					{prep.activeMembers.length}
 				</p>
 			</div>
-			<div class="rounded-xl border border-line bg-surface p-4">
+			<div class="rounded-xl bg-surface-muted/70 p-4">
 				<span class="text-xs font-medium text-ink-muted">Rapports hebdo publiés</span>
 				<p class="mt-1 text-2xl font-bold {hasMissing ? 'text-warning' : 'text-success'}">
 					{prep.publishedWeeklyReports.length}
@@ -204,9 +181,8 @@
 						</div>
 						<p class="text-xs leading-relaxed opacity-95">
 							Certains collaborateurs n'ont pas encore de rapport hebdomadaire validé et publié pour
-							toutes les semaines de ce mois. Conformément à la règle <span class="font-bold"
-								>EF-MEN-02</span
-							>, vous pouvez tout de même générer le rapport mensuel après confirmation explicite.
+							toutes les semaines de ce mois. Vous pouvez tout de même générer le rapport mensuel
+							après confirmation explicite.
 						</p>
 
 						<div
@@ -251,8 +227,7 @@
 					Rédaction et personnalisation du rapport
 				</h2>
 				<p class="text-xs text-ink-muted">
-					Les textes ont été pré-rédigés automatiquement par gabarit de phrases (CDC §5.3). Vous
-					pouvez les ajuster à votre convenance.
+					Adaptez les textes proposés avant de générer le rapport.
 				</p>
 			</div>
 
@@ -332,7 +307,7 @@
 						<span class="text-xs leading-relaxed font-medium text-ink">
 							Je confirme vouloir générer ce rapport mensuel malgré les <strong
 								>{prep.missingReports.length} rapport(s) hebdomadaire(s) manquant(s)</strong
-							> (EF-MEN-02).
+							>.
 						</span>
 					</label>
 				</div>
@@ -408,15 +383,15 @@
 											<Eye class="size-3.5" aria-hidden="true" />
 											<span class="hidden sm:inline">Consulter</span>
 										</a>
-										<a
-											href={resolve('/api/export/mensuel/[id]', { id: rep.id })}
-											download
-											class="btn btn-secondary px-2.5 py-1 text-xs text-accent-ink"
-											title="Télécharger le document Word"
-										>
-											<Download class="size-3.5" aria-hidden="true" />
-											<span class="hidden sm:inline">Word</span>
-										</a>
+										{#if rep.snapshot?.keyIndicators}<a
+												href={resolve('/api/export/mensuel/[id]', { id: rep.id })}
+												download
+												class="btn btn-secondary px-2.5 py-1 text-xs text-accent-ink"
+												title="Télécharger le document Word"
+											>
+												<Download class="size-3.5" aria-hidden="true" />
+												<span class="hidden sm:inline">Word</span>
+											</a>{/if}
 									</div>
 								</td>
 							</tr>

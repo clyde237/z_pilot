@@ -4,7 +4,7 @@
 	import Search from '@lucide/svelte/icons/search';
 	import UserPlus from '@lucide/svelte/icons/user-plus';
 	import { roleLabels } from '#lib/domain/roles.js';
-	import { formatTime } from '#lib/format.js';
+	import { initialsOf, formatTime } from '#lib/format.js';
 
 	let { data } = $props();
 
@@ -18,8 +18,7 @@
 
 <div class="flex flex-wrap items-end justify-between gap-4">
 	<div>
-		<p class="eyebrow">Administration</p>
-		<h1 class="mt-2 text-4xl font-semibold">Utilisateurs</h1>
+		<h1 class="text-3xl font-semibold">Utilisateurs</h1>
 	</div>
 	<a href={resolve('/(app)/admin/utilisateurs/nouveau')} class="btn btn-primary">
 		<UserPlus class="size-4" aria-hidden="true" /> Nouvel utilisateur
@@ -28,7 +27,7 @@
 
 <form
 	method="GET"
-	class="card mt-6 grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-end"
+	class="mt-7 grid gap-3 sm:items-end md:grid-cols-[minmax(0,1fr)_auto_auto_auto]"
 	role="search"
 >
 	<div>
@@ -84,7 +83,7 @@
 		<p class="mt-1 text-sm text-ink-muted">Modifiez la recherche ou les filtres.</p>
 	</section>
 {:else}
-	<ul class="card mt-3 divide-y divide-line">
+	<ul class="card mt-3 divide-y divide-line overflow-hidden">
 		{#each data.accounts as account (account.id)}
 			{@const locked = account.lockedUntil !== null && account.lockedUntil > now}
 			<li>
@@ -92,9 +91,10 @@
 					href={resolve('/(app)/admin/utilisateurs/[id]', { id: account.id })}
 					class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 hover:bg-surface-muted sm:px-6"
 				>
+					<span class="avatar" aria-hidden="true">{initialsOf(account.fullName)}</span>
 					<div class="min-w-0 flex-1 basis-52">
 						<p class={['font-semibold', !account.active && 'text-ink-muted']}>{account.fullName}</p>
-						<p class="font-mono text-sm text-ink-muted">{account.username}</p>
+						<p class="text-xs text-ink-muted">@{account.username}</p>
 					</div>
 					<div class="flex flex-wrap items-center gap-2 text-xs font-medium">
 						{#each roleLabels(account) as label (label)}
