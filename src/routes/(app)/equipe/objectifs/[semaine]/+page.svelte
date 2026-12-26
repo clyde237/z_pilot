@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import { resolve } from '$app/paths';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import ProgressRing from '#lib/components/ui/ProgressRing.svelte';
+	import WeekHeader from '#lib/components/ui/WeekHeader.svelte';
+	import { enhance } from '$app/forms';
 	import Check from '@lucide/svelte/icons/check';
-	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Copy from '@lucide/svelte/icons/copy';
 	import Lock from '@lucide/svelte/icons/lock';
 	import Pencil from '@lucide/svelte/icons/pencil';
@@ -14,7 +13,7 @@
 	import Alert from '#lib/components/ui/Alert.svelte';
 	import ConfirmAction from '#lib/components/ui/ConfirmAction.svelte';
 	import { ISO_DAY_NAMES, TASK_WEIGHT_LABELS } from '#lib/domain/tasks.js';
-	import { formatWeekLabel } from '#lib/format.js';
+	import { formatWeekLabel, initialsOf } from '#lib/format.js';
 	import type { TaskItem } from '#lib/server/tasks.js';
 
 	let { data, form } = $props();
@@ -62,56 +61,18 @@
 			selectedMemberIds = data.activeMembers.map((m) => m.id);
 		}
 	}
+	let memberFilter = $state('');
 </script>
 
 <svelte:head>
 	<title>{formatWeekLabel(data.weekStart)} · Objectifs de l’équipe · Z_Pilot</title>
 </svelte:head>
 
-<!-- En-tête et Navigation semaine -->
-<div class="flex flex-wrap items-center justify-between gap-4">
-	<div>
-		<p class="eyebrow">Chef de département</p>
-		<h1 class="mt-1 text-2xl font-semibold sm:text-3xl">Objectifs de la semaine</h1>
-		<p class="text-sm text-ink-muted">{formatWeekLabel(data.weekStart)}</p>
-	</div>
-
-	<div class="flex flex-wrap items-center gap-2">
-		<button type="button" class="btn btn-primary" onclick={() => openCreateModal()}>
-			<Plus class="size-4" aria-hidden="true" />
-			<span>Nouvelle tâche</span>
-		</button>
-
-		<div class="flex items-center gap-1">
-			<a
-				href={resolve('/(app)/equipe/objectifs/[semaine]', { semaine: data.prevWeek })}
-				class="btn btn-secondary px-3 py-2 text-xs"
-				title="Semaine précédente"
-			>
-				<ChevronLeft class="size-4" aria-hidden="true" />
-				<span class="hidden sm:inline">Précédente</span>
-			</a>
-
-			{#if !data.isCurrentWeek}
-				<a
-					href={resolve('/(app)/equipe/objectifs')}
-					class="btn btn-secondary px-3 py-2 text-xs font-semibold text-accent-ink"
-				>
-					Semaine courante
-				</a>
-			{/if}
-
-			<a
-				href={resolve('/(app)/equipe/objectifs/[semaine]', { semaine: data.nextWeek })}
-				class="btn btn-secondary px-3 py-2 text-xs"
-				title="Semaine suivante"
-			>
-				<span class="hidden sm:inline">Suivante</span>
-				<ChevronRight class="size-4" aria-hidden="true" />
-			</a>
-		</div>
-	</div>
-</div>
+<WeekHeader title="Objectifs de l’équipe" route="/(app)/equipe/objectifs" period={data}
+	><button type="button" class="btn btn-primary" onclick={() => openCreateModal()}
+		><Plus class="size-4" aria-hidden="true" />Nouvelle tâche</button
+	></WeekHeader
+>
 
 <!-- Notifications de retour d'actions -->
 {#if form?.successMessage}
@@ -123,50 +84,38 @@
 	</div>
 {/if}
 
-<!-- Indicateur global de l'équipe (EF-DAS-05) -->
-<section class="card mt-6 p-6 sm:p-8" aria-labelledby="team-progress-title">
-	<div class="flex items-baseline justify-between gap-4">
-		<div>
-			<h2 id="team-progress-title" class="text-lg font-semibold sm:text-xl">
-				Progression globale de l’équipe
-			</h2>
-			<p class="text-xs text-ink-muted sm:text-sm">
-				Moyenne des membres ayant des objectifs assignés (EF-DAS-05).
-			</p>
-		</div>
-		{#if dept.teamAverageProgressPct !== null}
-			<span class="font-serif text-3xl font-bold text-accent-ink tabular-nums sm:text-4xl">
-				{dept.teamAverageProgressPct} %
-			</span>
-		{:else}
-			<span class="rounded-full bg-surface-muted px-3 py-1 text-sm font-medium text-ink-muted">
-				Aucun objectif défini
-			</span>
-		{/if}
+<section class="card mt-6 flex flex-wrap items-center gap-5 p-5">
+	<ProgressRing value={dept.teamAverageProgressPct} />
+	<div>
+		<h2 class="text-sm font-medium text-ink-muted">Progression moyenne</h2>
+		<p class="mt-1 text-2xl font-semibold">
+			{dept.teamAverageProgressPct === null
+				? 'Aucun objectif défini'
+				: dept.teamAverageProgressPct + ' %'}
+		</p>
 	</div>
-
-	{#if dept.teamAverageProgressPct !== null}
-		<div class="mt-4 h-3 w-full overflow-hidden rounded-full bg-surface-muted p-0.5">
-			<div
-				class="h-full rounded-full bg-accent transition-all duration-300"
-				style="width: {dept.teamAverageProgressPct}%"
-			></div>
-		</div>
-	{/if}
+	<div class="ml-auto min-w-0">
+		<label for="member-filter" class="sr-only">Filtrer par membre</label>
+		<select id="member-filter" class="input" bind:value={memberFilter}>
+			<option value="">Toute l’équipe</option>
+			{#each dept.members as m (m.member.id)}<option value={m.member.id}>{m.member.fullName}</option
+				>{/each}
+		</select>
+	</div>
 </section>
-
 <!-- Vue par membre de l'équipe (EF-DAS-01, EF-OBJ-01, EF-OBJ-02) -->
 <div class="mt-8 space-y-6">
-	{#each dept.members as m (m.member.id)}
+	{#each dept.members.filter((m) => !memberFilter || m.member.id === memberFilter) as m (m.member.id)}
 		<article class="card overflow-hidden">
 			<!-- En-tête du membre -->
 			<div
-				class="border-b border-line bg-surface-muted/30 p-4 sm:flex sm:items-center sm:justify-between sm:p-6"
+				class="border-b border-line bg-surface-muted/30 p-4 sm:px-6 xl:flex xl:items-center xl:justify-between"
 			>
 				<div class="flex items-center gap-3">
+					<span class="avatar">{initialsOf(m.member.fullName)}</span>
 					<div class="min-w-0">
-						<div class="flex items-center gap-2">
-							<h3 class="text-lg font-semibold text-ink">{m.member.fullName}</h3>
+						<div class="flex flex-wrap items-center gap-2">
+							<h3 class="text-base font-semibold text-ink">{m.member.fullName}</h3>
 							{#if m.member.isChef}
 								<span
 									class="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-ink"
@@ -186,7 +135,7 @@
 					</div>
 				</div>
 
-				<div class="mt-4 flex flex-wrap items-center gap-3 sm:mt-0">
+				<div class="mt-4 flex flex-wrap items-center gap-3 xl:mt-0">
 					<!-- Progression du membre -->
 					{#if m.progression.progressPct !== null}
 						<div class="flex items-center gap-2">
@@ -218,7 +167,7 @@
 								<input type="hidden" name="memberId" value={m.member.id} />
 								<button
 									class="btn btn-secondary px-2.5 py-1.5 text-xs"
-									title="Dupliquer ces tâches vers la semaine suivante (EF-OBJ-06)"
+									title="Dupliquer ces tâches vers la semaine suivante"
 								>
 									<Copy class="size-3.5" aria-hidden="true" />
 									<span class="hidden sm:inline">Dupliquer</span>
@@ -230,7 +179,7 @@
 							type="button"
 							class="btn btn-secondary inline-flex items-center gap-1.5 border-warning/40 px-2.5 py-1.5 text-xs font-semibold text-warning hover:bg-warning-soft"
 							onclick={() => openReopenModal(m.member.id, m.member.fullName)}
-							title="Rouvrir cette semaine pour ce membre (RG-06)"
+							title="Rouvrir cette semaine pour ce membre"
 						>
 							<Unlock class="size-3.5" aria-hidden="true" />
 							<span>Rouvrir la semaine</span>
@@ -332,7 +281,7 @@
 											<input type="hidden" name="targetWeekStart" value={data.nextWeek} />
 											<button
 												class="flex size-9 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-accent-ink"
-												title="Reporter à la semaine suivante (EF-OBJ-07)"
+												title="Reporter à la semaine suivante"
 											>
 												<ArrowRight class="size-4" aria-hidden="true" />
 												<span class="sr-only">Reporter à la semaine suivante</span>
@@ -385,7 +334,7 @@
 			};
 		}}
 	>
-		<h2 id="create-modal-title" class="text-xl font-semibold">Créer une tâche</h2>
+		<h2 id="create-modal-title" class="text-lg font-semibold">Créer une tâche</h2>
 		<p class="mt-1 text-sm text-ink-muted">
 			Pour la semaine {formatWeekLabel(data.weekStart)}
 		</p>
@@ -556,7 +505,7 @@
 		>
 			<input type="hidden" name="taskId" value={editingTask.id} />
 
-			<h2 id="edit-modal-title" class="text-xl font-semibold">Modifier la tâche</h2>
+			<h2 id="edit-modal-title" class="text-lg font-semibold">Modifier la tâche</h2>
 
 			{#if editingTask.isDone}
 				<div class="mt-4">
@@ -689,7 +638,7 @@
 				<div>
 					<h3 class="text-lg font-semibold text-ink">Rouvrir la semaine clôturée</h3>
 					<p class="text-xs text-ink-muted">
-						Membre : <span class="font-medium text-ink">{reopenTarget.memberName}</span> · Règle RG-06
+						Membre : <span class="font-medium text-ink">{reopenTarget.memberName}</span>
 					</p>
 				</div>
 			</div>

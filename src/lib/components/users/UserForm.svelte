@@ -61,7 +61,9 @@
 
 	<fieldset class="space-y-3">
 		<legend class="field-label">Rôles</legend>
-		<label class="flex min-h-11 items-start gap-3">
+		<label
+			class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-line p-4 transition-colors has-checked:border-accent/40 has-checked:bg-accent-soft/40"
+		>
 			<input type="checkbox" name="isAdmin" class="checkbox mt-0.5" bind:checked={$form.isAdmin} />
 			<span>
 				<span class="font-medium">Administrateur</span>
@@ -70,7 +72,9 @@
 		</label>
 		{#if $errors.isAdmin}<p class="field-error">{$errors.isAdmin[0]}</p>{/if}
 
-		<label class="flex min-h-11 items-start gap-3">
+		<label
+			class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-line p-4 transition-colors has-checked:border-accent/40 has-checked:bg-accent-soft/40"
+		>
 			<input type="checkbox" name="isChef" class="checkbox mt-0.5" bind:checked={$form.isChef} />
 			<span>
 				<span class="font-medium">Chef de département</span>
@@ -81,7 +85,9 @@
 		</label>
 		{#if $errors.isChef}<p class="field-error">{$errors.isChef[0]}</p>{/if}
 
-		<label class="flex min-h-11 items-start gap-3">
+		<label
+			class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-line p-4 transition-colors has-checked:border-accent/40 has-checked:bg-accent-soft/40"
+		>
 			{#if participationForced}
 				<!-- A disabled checkbox is not submitted: the hidden field carries the value. -->
 				<input type="hidden" name="participatesInReports" value="on" />

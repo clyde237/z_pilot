@@ -15,8 +15,8 @@
 >
 	<ArrowLeft class="size-4" aria-hidden="true" /> Utilisateurs
 </a>
-<p class="eyebrow mt-2">Administration</p>
-<h1 class="mt-2 text-4xl font-semibold">Nouvel utilisateur</h1>
+
+<h1 class="text-3xl font-semibold">Nouvel utilisateur</h1>
 
 <div class="mt-8 max-w-3xl space-y-6">
 	{#if actionData?.created}

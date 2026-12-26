@@ -14,7 +14,7 @@
 
 <svelte:head><title>Nouveau mot de passe · Z_Pilot</title></svelte:head>
 
-<section class="card border-t-4 border-t-accent p-6 sm:p-8" aria-labelledby="password-title">
+<section aria-labelledby="password-title">
 	<p class="eyebrow">Première connexion</p>
 	<h1 id="password-title" class="mt-2 text-3xl font-semibold">Choisissez votre mot de passe</h1>
 	<p class="mt-2 text-sm text-ink-muted">
@@ -22,7 +22,7 @@
 		vôtre pour accéder à l’application.
 	</p>
 
-	<form method="POST" use:enhance class="mt-6 space-y-5" novalidate>
+	<form method="POST" use:enhance class="mt-8 space-y-5" novalidate>
 		<PasswordField
 			label="Nouveau mot de passe"
 			name="newPassword"

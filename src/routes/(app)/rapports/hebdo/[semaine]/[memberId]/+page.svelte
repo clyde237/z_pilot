@@ -120,9 +120,8 @@
 					La réouverture déverrouille les tâches de <span class="font-medium text-ink"
 						>{data.prep.member.fullName}</span
 					>
-					pour lui permettre d’apporter des corrections. Conformément à la règle
-					<span class="font-semibold text-ink">RG-06</span>, un motif de réouverture est obligatoire
-					et sera tracé dans le journal d’audit.
+					pour lui permettre d’apporter des corrections. Un motif de réouverture est obligatoire et sera
+					tracé dans le journal d’audit.
 				</p>
 
 				<form method="POST" action="?/reopen" class="space-y-4">
@@ -169,7 +168,7 @@
 	<!-- MAIN CONTENT -->
 	{#if isPublished && snapshot}
 		<!-- READ-ONLY PUBLISHED REPORT VIEW -->
-		<article class="card divide-y divide-line p-6 sm:p-8">
+		<article class="report-sheet card divide-y divide-line p-6 sm:p-8">
 			<div class="pb-6">
 				<div class="flex flex-wrap items-start justify-between gap-3">
 					<div>
@@ -211,7 +210,9 @@
 
 			<!-- 1. Synthèse -->
 			<section class="py-6">
-				<h2 class="text-lg font-semibold text-ink">1. Synthèse des objectifs</h2>
+				<h2 class="text-lg font-semibold text-ink">
+					<span class="section-index">01</span>Synthèse des objectifs
+				</h2>
 				<div class="mt-4 grid gap-4 sm:grid-cols-3">
 					<div class="rounded-xl border border-line bg-accent-soft/30 p-5 text-center">
 						<p class="text-xs font-semibold tracking-wider text-accent-ink uppercase">
@@ -251,7 +252,9 @@
 
 			<!-- 2. Activités réalisées par jour -->
 			<section class="py-6">
-				<h2 class="text-lg font-semibold text-ink">2. Activités réalisées (par jour)</h2>
+				<h2 class="text-lg font-semibold text-ink">
+					<span class="section-index">02</span>Activités réalisées (par jour)
+				</h2>
 				{#if snapshot.completedTasksByDay.length === 0}
 					<p class="mt-3 text-sm text-ink-muted italic">Aucune tâche complétée cette semaine.</p>
 				{:else}
@@ -309,7 +312,9 @@
 
 			<!-- 3. Tâches non réalisées -->
 			<section class="py-6">
-				<h2 class="text-lg font-semibold text-ink">3. Tâches non réalisées ou partielles</h2>
+				<h2 class="text-lg font-semibold text-ink">
+					<span class="section-index">03</span>Tâches non réalisées ou partielles
+				</h2>
 				{#if snapshot.uncompletedOrPartialTasks.length === 0}
 					<div
 						class="mt-3 rounded-lg border border-success/30 bg-success-soft/30 p-3 text-sm text-success"
@@ -332,7 +337,9 @@
 
 			<!-- 4. Difficultés -->
 			<section class="py-6">
-				<h2 class="text-lg font-semibold text-ink">4. Difficultés rencontrées</h2>
+				<h2 class="text-lg font-semibold text-ink">
+					<span class="section-index">04</span>Difficultés rencontrées
+				</h2>
 				<div class="mt-3 rounded-xl border border-line bg-surface-muted/30 p-4 text-sm text-ink">
 					{snapshot.difficulties || 'Aucune difficulté signalée.'}
 				</div>
@@ -340,7 +347,9 @@
 
 			<!-- 5. Commentaire du chef -->
 			<section class="py-6">
-				<h2 class="text-lg font-semibold text-ink">5. Commentaire du chef de département</h2>
+				<h2 class="text-lg font-semibold text-ink">
+					<span class="section-index">05</span>Commentaire du chef de département
+				</h2>
 				<div class="mt-3 rounded-xl border border-line bg-surface-muted/30 p-4 text-sm text-ink">
 					{snapshot.chefComment || 'Aucun commentaire particulier.'}
 				</div>
@@ -348,7 +357,9 @@
 
 			<!-- 6. Plan semaine suivante -->
 			<section class="pt-6">
-				<h2 class="text-lg font-semibold text-ink">6. Plan de la semaine suivante</h2>
+				<h2 class="text-lg font-semibold text-ink">
+					<span class="section-index">06</span>Plan de la semaine suivante
+				</h2>
 				{#if snapshot.nextWeekPlan.plannedTasks.length > 0}
 					<div class="mt-3 mb-3 divide-y divide-line rounded-xl border border-line">
 						{#each snapshot.nextWeekPlan.plannedTasks as nextTask (nextTask.id)}
@@ -378,7 +389,7 @@
 			}}
 			class="space-y-6"
 		>
-			<article class="card divide-y divide-line p-6 sm:p-8">
+			<article class="report-sheet card divide-y divide-line p-6 sm:p-8">
 				<!-- Header -->
 				<div class="pb-6">
 					<div class="flex flex-wrap items-start justify-between gap-3">
@@ -410,7 +421,9 @@
 
 				<!-- 1. Synthèse -->
 				<section class="py-6">
-					<h2 class="text-lg font-semibold text-ink">1. Synthèse des objectifs</h2>
+					<h2 class="text-lg font-semibold text-ink">
+						<span class="section-index">01</span>Synthèse des objectifs
+					</h2>
 					<div class="mt-4 grid gap-4 sm:grid-cols-3">
 						<div class="rounded-xl border border-line bg-accent-soft/30 p-5 text-center">
 							<p class="text-xs font-semibold tracking-wider text-accent-ink uppercase">
@@ -451,7 +464,9 @@
 
 				<!-- 2. Activités réalisées -->
 				<section class="py-6">
-					<h2 class="text-lg font-semibold text-ink">2. Activités réalisées</h2>
+					<h2 class="text-lg font-semibold text-ink">
+						<span class="section-index">02</span>Activités réalisées
+					</h2>
 					{#if data.prep.tasks.filter((t) => t.isDone).length === 0}
 						<p class="mt-3 text-sm text-ink-muted italic">Aucune tâche complétée pour l'instant.</p>
 					{:else}
@@ -484,7 +499,9 @@
 
 				<!-- 3. Tâches non réalisées -->
 				<section class="py-6">
-					<h2 class="text-lg font-semibold text-ink">3. Tâches non réalisées ou partielles</h2>
+					<h2 class="text-lg font-semibold text-ink">
+						<span class="section-index">03</span>Tâches non réalisées ou partielles
+					</h2>
 					{#if data.prep.tasks.filter((t) => !t.isDone).length === 0}
 						<div
 							class="mt-3 rounded-lg border border-success/30 bg-success-soft/30 p-3 text-sm text-success"
@@ -510,7 +527,9 @@
 
 				<!-- 4. Difficultés -->
 				<section class="py-6">
-					<h2 class="text-lg font-semibold text-ink">4. Difficultés rencontrées</h2>
+					<h2 class="text-lg font-semibold text-ink">
+						<span class="section-index">04</span>Difficultés rencontrées
+					</h2>
 					<div class="mt-3 rounded-xl border border-line bg-surface-muted/30 p-4 text-sm text-ink">
 						{data.prep.difficulties || 'Aucune difficulté signalée par le membre.'}
 					</div>
@@ -537,7 +556,9 @@
 				<!-- 6. Plan semaine suivante (EF-HEB-03) -->
 				<section class="space-y-4 pt-6">
 					<div class="flex items-center justify-between">
-						<h2 class="text-lg font-semibold text-ink">6. Plan de la semaine suivante</h2>
+						<h2 class="text-lg font-semibold text-ink">
+							<span class="section-index">06</span>Plan de la semaine suivante
+						</h2>
 						<span class="text-xs text-ink-muted">Pré-rempli avec les tâches S+1</span>
 					</div>
 

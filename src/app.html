@@ -1,11 +1,21 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
-		<meta name="theme-color" content="#072848" />
+		<meta name="theme-color" content="#4c50de" />
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
+		<script>
+			// Apply the saved choice before the first paint, including on the login page.
+			try {
+				if (localStorage.getItem('z-pilot.theme') === 'dark') {
+					document.documentElement.dataset.theme = 'dark';
+				}
+			} catch {
+				// Light is the default when storage is unavailable.
+			}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

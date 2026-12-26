@@ -61,8 +61,7 @@
 
 <div class="flex flex-wrap items-end justify-between gap-4">
 	<div>
-		<p class="eyebrow">Administration</p>
-		<h1 class="mt-2 text-4xl font-semibold">Journal d’audit</h1>
+		<h1 class="text-3xl font-semibold">Journal d’audit</h1>
 		<p class="mt-2 text-ink-muted">
 			Traçabilité des opérations sensibles (créations, réinitialisations, verrouillages,
 			paramètres).
@@ -73,7 +72,7 @@
 <!-- Filtres et Recherche -->
 <form
 	method="GET"
-	class="card mt-6 grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end"
+	class="mt-7 grid gap-3 sm:items-end md:grid-cols-[minmax(0,1fr)_auto_auto]"
 	role="search"
 >
 	<div>

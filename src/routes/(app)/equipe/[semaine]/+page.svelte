@@ -1,8 +1,8 @@
 <script lang="ts">
+	import ProgressRing from '#lib/components/ui/ProgressRing.svelte';
+	import WeekHeader from '#lib/components/ui/WeekHeader.svelte';
 	import { resolve } from '$app/paths';
 	import AlertTriangle from '@lucide/svelte/icons/alert-triangle';
-	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
-	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import CheckCircle2 from '@lucide/svelte/icons/check-circle-2';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
@@ -31,127 +31,57 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<!-- Header -->
-	<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-		<div>
-			<p class="eyebrow">Supervision</p>
-			<h1 class="mt-1 text-3xl font-semibold">Tableau de bord de l’équipe</h1>
-			<p class="mt-1 text-ink-muted">
-				Suivez l’avancement hebdomadaire, l’activité des membres et l’état des rapports.
-			</p>
-		</div>
+	<WeekHeader title="Tableau de bord" route="/(app)/equipe" period={data} />
 
-		<!-- Week Navigation -->
-		<div
-			class="inline-flex items-center gap-1 self-start rounded-lg border border-line bg-surface p-1 text-sm shadow-xs sm:self-auto"
-		>
+	<dl class="card grid grid-cols-2 overflow-hidden sm:grid-cols-4 sm:divide-x sm:divide-line">
+		<div class="metric">
+			<dt>Progression moyenne</dt>
+			<dd class="flex w-full items-center justify-between text-accent-ink">
+				{data.overview.teamAverageProgressPct === null
+					? '—'
+					: data.overview.teamAverageProgressPct + ' %'}
+				<span class="hidden size-10 xl:block [&>svg]:size-10" aria-hidden="true">
+					<ProgressRing value={data.overview.teamAverageProgressPct} /></span
+				>
+			</dd>
+		</div>
+		<div class="metric">
+			<dt><CheckCircle2 class="size-4 text-success" />Tâches réalisées</dt>
+			<dd>{data.overview.totalDoneTasks} <small>/ {data.overview.totalTasks}</small></dd>
+		</div>
+		<div class="metric">
+			<dt><FileText class="size-4 text-accent" />Rapports publiés</dt>
+			<dd>{data.overview.publishedCount} <small>/ {data.overview.totalMembers}</small></dd>
+		</div>
+		<div class="metric">
+			<dt><AlertTriangle class="size-4 text-warning" />Sans activité récente</dt>
+			<dd>{inactiveCount}</dd>
+		</div>
+	</dl>
+	<div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+		<h2 class="text-lg font-semibold">
+			Collaborateurs <span class="ml-1 text-sm text-ink-muted">{data.overview.totalMembers}</span>
+		</h2>
+		<div class="flex flex-wrap gap-2">
 			<a
-				href={resolve('/(app)/equipe/[semaine]', { semaine: data.prevWeek })}
-				class="btn btn-ghost px-2.5 py-1.5"
-				title="Semaine précédente"
+				href={resolve('/(app)/rapports/hebdo/[semaine]', { semaine: data.weekStart })}
+				class="btn btn-secondary"><FileText class="size-4" />Rapports</a
 			>
-				<ArrowLeft class="size-4" aria-hidden="true" />
-			</a>
-			<span class="px-2 font-medium text-ink">
-				{weekLabel}
-			</span>
 			<a
-				href={resolve('/(app)/equipe/[semaine]', { semaine: data.nextWeek })}
-				class="btn btn-ghost px-2.5 py-1.5"
-				title="Semaine suivante"
+				href={resolve('/(app)/equipe/objectifs/[semaine]', { semaine: data.weekStart })}
+				class="btn btn-primary"><Target class="size-4" />Gérer les objectifs</a
 			>
-				<ArrowRight class="size-4" aria-hidden="true" />
-			</a>
 		</div>
 	</div>
-
-	<!-- Quick Links -->
-	<div class="flex flex-wrap items-center gap-3">
-		<a
-			href={resolve('/(app)/equipe/objectifs/[semaine]', { semaine: data.weekStart })}
-			class="btn btn-secondary inline-flex items-center gap-2 text-sm"
-		>
-			<Target class="size-4" aria-hidden="true" />
-			Gérer les objectifs ({data.overview.totalTasks} tâches)
-		</a>
-
-		<a
-			href={resolve('/(app)/rapports/hebdo/[semaine]', { semaine: data.weekStart })}
-			class="btn btn-secondary inline-flex items-center gap-2 text-sm"
-		>
-			<FileText class="size-4" aria-hidden="true" />
-			Rapports hebdomadaires ({data.overview.publishedCount}/{data.overview.totalMembers})
-		</a>
-	</div>
-
-	<!-- Metrics Grid (EF-DAS-04, EF-DAS-05) -->
-	<div class="grid gap-4 sm:grid-cols-4">
-		<div class="card p-5">
-			<p class="text-xs font-semibold tracking-wider text-ink-muted uppercase">Avancement moyen</p>
-			<p class="mt-2 text-3xl font-extrabold text-accent-ink">
-				{data.overview.teamAverageProgressPct !== null
-					? `${data.overview.teamAverageProgressPct} %`
-					: '—'}
-			</p>
-			<p class="mt-1 text-xs text-ink-muted">Pondéré selon criticité (RG-03)</p>
-		</div>
-
-		<div class="card p-5">
-			<p class="text-xs font-semibold tracking-wider text-ink-muted uppercase">Tâches réalisées</p>
-			<p class="mt-2 text-3xl font-bold text-ink">
-				{data.overview.totalDoneTasks}
-				<span class="text-lg font-normal text-ink-muted">/ {data.overview.totalTasks}</span>
-			</p>
-			<p class="mt-1 text-xs text-ink-muted">Sur toute l'équipe</p>
-		</div>
-
-		<div class="card p-5">
-			<p class="text-xs font-semibold tracking-wider text-ink-muted uppercase">Rapports validés</p>
-			<p class="mt-2 text-3xl font-bold text-ink">
-				{data.overview.publishedCount}
-				<span class="text-lg font-normal text-ink-muted">/ {data.overview.totalMembers}</span>
-			</p>
-			<p class="mt-1 text-xs text-ink-muted">
-				{data.overview.totalMembers - data.overview.publishedCount} en attente
-			</p>
-		</div>
-
-		<div class="card p-5 {inactiveCount > 0 ? 'border-warning/30 bg-warning-soft/10' : ''}">
-			<div class="flex items-center justify-between">
-				<p class="text-xs font-semibold tracking-wider text-ink-muted uppercase">
-					Sans activité récente
-				</p>
-				{#if inactiveCount > 0}
-					<AlertTriangle class="size-4 text-warning" aria-hidden="true" />
-				{/if}
-			</div>
-			<p class="mt-2 text-3xl font-bold {inactiveCount > 0 ? 'text-warning' : 'text-ink'}">
-				{inactiveCount}
-			</p>
-			<p class="mt-1 text-xs text-ink-muted">
-				{inactiveCount > 0 ? 'Membre(s) sans tâche cochée' : 'Tous actifs'}
-			</p>
-		</div>
-	</div>
-
 	<!-- Team Members List (EF-DAS-01, EF-DAS-02) -->
 	<div class="card divide-y divide-line overflow-hidden">
-		<div class="flex items-center justify-between border-b border-line px-6 py-4">
-			<h2 class="text-base font-semibold text-ink">Activité détaillée des collaborateurs</h2>
-			<span class="text-xs text-ink-muted">
-				Semaine du {data.weekStart}
-			</span>
-		</div>
-
 		{#each data.overview.members as item (item.member.id)}
 			{@const isExpanded = expandedMemberIds[item.member.id] ?? false}
-			<div class="p-6 transition hover:bg-surface-muted/10">
+			<div class="px-5 py-4 transition hover:bg-surface-muted/40">
 				<!-- Member Header Row -->
-				<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-					<div class="flex min-w-0 items-center gap-3 sm:w-1/3">
-						<span
-							class="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent-ink"
-						>
+				<div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+					<div class="flex min-w-0 items-center gap-3 xl:w-1/3">
+						<span class="avatar">
 							{initialsOf(item.member.fullName)}
 						</span>
 						<div class="min-w-0">
@@ -174,10 +104,10 @@
 					</div>
 
 					<!-- Progress Bar -->
-					<div class="sm:w-1/4">
+					<div class="xl:w-1/4">
 						<div class="mb-1 flex items-center justify-between text-xs">
 							<span class="text-ink-muted">
-								{item.doneTasksCount} / {item.tasksCount} tâche(s)
+								{item.doneTasksCount} / {item.tasksCount} tâches
 							</span>
 							<span class="font-bold text-ink">
 								{item.progression.progressPct !== null
@@ -185,7 +115,7 @@
 									: 'Sans tâche'}
 							</span>
 						</div>
-						<div class="h-2 w-full overflow-hidden rounded-full bg-surface-muted">
+						<div class="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
 							<div
 								class="h-full bg-accent transition-all duration-300"
 								style="width: {item.progression.progressPct ?? 0}%"
@@ -194,18 +124,18 @@
 					</div>
 
 					<!-- Report Status Badge -->
-					<div class="sm:w-1/6">
+					<div class="xl:w-1/6">
 						{#if item.report?.status === 'published'}
 							<span
 								class="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success"
 							>
-								Rapport publié (v{item.report.version})
+								Publié (v{item.report.version})
 							</span>
 						{:else if item.report?.status === 'reopened'}
 							<span
 								class="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-medium text-warning"
 							>
-								Rapport rouvert (v{item.report.version})
+								Rouvert (v{item.report.version})
 							</span>
 						{:else}
 							<span

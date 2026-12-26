@@ -23,10 +23,9 @@
 
 <div class="space-y-6">
 	<div>
-		<p class="eyebrow">Historique</p>
-		<h1 class="mt-1 text-3xl font-semibold">Mes rapports hebdomadaires</h1>
+		<h1 class="mt-1 text-3xl font-semibold">Mes rapports</h1>
 		<p class="mt-1 text-ink-muted">
-			Consultez vos rapports validés et publiés par le chef de département.
+			Retrouvez vos rapports hebdomadaires validés et leur version Word.
 		</p>
 	</div>
 
@@ -44,56 +43,33 @@
 			</p>
 		</div>
 	{:else}
-		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+		<ul class="card divide-y divide-line">
 			{#each data.reports as report (report.id)}
-				{@const weekLabel = formatWeekLabel(report.weekStart)}
-				<div class="card flex flex-col justify-between p-5 transition hover:border-accent">
-					<div>
-						<div class="flex items-start justify-between gap-2">
-							<span
-								class="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success"
-							>
-								Publié (v{report.version})
-							</span>
-							{#if report.progressPct !== null}
-								<span class="text-lg font-bold text-accent-ink">
-									{report.progressPct} %
-								</span>
-							{:else}
-								<span class="text-xs text-ink-muted">Sans objectif</span>
-							{/if}
-						</div>
-
-						<h2 class="mt-3 text-base font-semibold text-ink">
-							{weekLabel}
-						</h2>
-
-						<p class="mt-2 text-xs text-ink-muted">
-							Publié le {formatDate(report.publishedAt)} par {report.publisherName}
+				<li class="flex flex-wrap items-center gap-4 p-5">
+					<span class="avatar rounded-xl"><FileText class="size-5" /></span>
+					<div class="min-w-0 flex-1 basis-52">
+						<h2 class="font-semibold">{formatWeekLabel(report.weekStart)}</h2>
+						<p class="mt-1 text-xs text-ink-muted">
+							Version {report.version} · Publié le {formatDate(report.publishedAt)} par {report.publisherName}
 						</p>
 					</div>
-
-					<div class="mt-6 flex items-center justify-between border-t border-line pt-4">
+					<span class="text-sm font-semibold text-accent-ink"
+						>{report.progressPct === null ? 'Sans objectif' : report.progressPct + ' %'}</span
+					>
+					<div class="flex flex-wrap items-center gap-2">
 						<a
 							href={resolve('/api/export/hebdo/[id]', { id: report.id })}
 							download
-							class="btn btn-secondary inline-flex items-center gap-2 text-xs"
-							title="Télécharger le document Word (.docx)"
+							class="btn btn-secondary text-xs"><Download class="size-4" />Word</a
 						>
-							<Download class="size-3.5" aria-hidden="true" />
-							Word
-						</a>
-
 						<a
 							href={resolve('/(app)/mes-rapports/[id]', { id: report.id })}
-							class="btn btn-primary inline-flex items-center gap-1.5 text-xs"
+							class="btn btn-ghost text-xs text-accent-ink"
+							>Consulter<ArrowRight class="size-4" /></a
 						>
-							Consulter
-							<ArrowRight class="size-3.5" aria-hidden="true" />
-						</a>
 					</div>
-				</div>
+				</li>
 			{/each}
-		</div>
+		</ul>
 	{/if}
 </div>

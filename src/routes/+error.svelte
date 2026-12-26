@@ -25,7 +25,7 @@
 <svelte:head><title>{title} · Z_Pilot</title></svelte:head>
 
 <div class="grid min-h-[60dvh] place-items-center px-4 py-12">
-	<section class="card w-full max-w-md border-t-4 border-t-accent p-8 text-center">
+	<section class="card w-full max-w-md p-8 text-center">
 		<p class="eyebrow">Erreur {page.status}</p>
 		<h1 class="mt-2 text-3xl font-semibold">{title}</h1>
 		<p class="mt-3 text-ink-muted">{hint}</p>
